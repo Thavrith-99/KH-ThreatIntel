@@ -13,6 +13,7 @@ FROM api AS test
 RUN pip install --no-cache-dir --root-user-action=ignore --require-hashes -r server/requirements-dev.txt \
   && pip uninstall -y --root-user-action=ignore pip
 COPY server/tests ./server/tests
+COPY server/db/local_no_login.sql ./server/db/
 COPY tests/sample-data ./tests/sample-data
 USER 10001:10001
 CMD ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "server/tests"]

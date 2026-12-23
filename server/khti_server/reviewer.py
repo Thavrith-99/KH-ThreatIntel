@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from khti.models import Indicator
 from khti_server import text
 from khti_server.limits import Limiter
-from khti_server.login import Challenges, Reviewer, SameOrigin, Session, router
+from khti_server.login import Challenges, Reviewer, SameOrigin, Session, local_token, router
 from khti_server.web import load_published, make_app
 
 Status = Literal["waiting", "evidence", "approved", "rejected"]
@@ -20,6 +20,7 @@ ItemId = Annotated[int, Path(ge=1, le=2**62)]
 
 def _start(app: FastAPI) -> None:
     app.state.indicators = load_published()[0]
+    app.state.local_token = local_token()
     app.state.challenges = Challenges()
     app.state.login_limiter = Limiter(60)
 

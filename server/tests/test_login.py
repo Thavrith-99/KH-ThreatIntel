@@ -269,3 +269,54 @@ def test_secrets_are_stored_only_as_hashes(visitor):
         assert visitor.cookies["__Host-khti"] not in str(
             db.execute("SELECT * FROM khti.session").fetchall()
         )
+
+
+@pytest.fixture
+def no_login(monkeypatch):
+    from conftest import ROOT
+    from fastapi.testclient import TestClient
+    from khti_server.reviewer import app
+
+    sql = (ROOT / "server/db/local_no_login.sql").read_text(encoding="utf-8")
+    monkeypatch.setenv("PGUSER", "khti_reviewer")
+    monkeypatch.setenv("KHTI_NO_LOGIN", "1")
+    monkeypatch.setenv("KHTI_ORIGIN", "http://localhost:8001")
+    with connect("postgres") as db:
+        db.execute("\n".join(x for x in sql.splitlines() if not x.startswith("\\")))
+        with TestClient(app, headers={"Origin": "http://localhost:8001"}) as client:
+            yield client
+        db.execute("DROP FUNCTION khti.local_session(bytea)")
+
+
+def test_no_login_mode_opens_the_dashboard(no_login, add):
+    item = add("https://a.example/")
+    me = no_login.get("/v1/me").json()
+    assert (me["name"], me["needs_login"]) == ("Owner", False)
+    url = f"/v1/items/{item}/decisions"
+    body = {"action": "rejected", "reason": "test"}
+    assert no_login.post(url, json=body).status_code == 201
+    # Other websites still cannot make changes, and a pause does not lock you out.
+    assert (
+        no_login.post(url, json=body, headers={"Origin": "https://evil.example"}).status_code == 403
+    )
+    with connect("postgres") as db:
+        db.execute("UPDATE khti.session SET started_at = now() - interval '2 days'")
+    assert no_login.get("/v1/items").status_code == 200
+
+
+@pytest.mark.parametrize(
+    "origin", ["https://khti.example", "http://localhost.evil.example:80", "https://localhost"]
+)
+def test_no_login_mode_refuses_other_addresses(monkeypatch, origin):
+    from khti_server.login import local_token
+
+    monkeypatch.setenv("KHTI_NO_LOGIN", "1")
+    monkeypatch.setenv("KHTI_ORIGIN", origin)
+    with pytest.raises(RuntimeError):
+        local_token()
+
+
+def test_the_login_is_on_by_default(visitor):
+    assert visitor.get("/v1/me").status_code == 401
+    with connect("khti_reviewer") as db, pytest.raises(Exception, match="does not exist"):
+        db.execute("SELECT khti.local_session(sha256('x'))")

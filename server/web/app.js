@@ -64,12 +64,13 @@ async function start() {
     if (error.status === 401) return;
     throw error;
   }
-  localStorage.setItem(KNOWN, '1');
+  if (me.needs_login) localStorage.setItem(KNOWN, '1');
   document.body.classList.remove('login');
   $('login-box').hidden = true;
   $('nav').hidden = $('me').hidden = false;
   $('nav-people').hidden = me.role !== 'owner';
-  $('who').textContent = `${me.name} (${me.role})`;
+  $('who').textContent = me.needs_login ? `${me.name} (${me.role})` : 'No login. Only for made-up data on this computer.';
+  $('logout').hidden = !me.needs_login;
   await load();
 }
 

@@ -27,6 +27,20 @@ A database made before the login existed needs this once (in PowerShell, use `Ge
 
     docker exec -i khti-server-db-1 psql -1 -U postgres -d khti < server/db/003_login.sql
 
+### Without a login
+
+Only for made-up data on your own computer. Everybody who uses this computer can then open the dashboard,
+and each decision is saved under the name "Owner". Once:
+
+    docker exec -i khti-server-db-1 psql -q -U postgres -d khti < server/db/local_no_login.sql
+
+Then start it with both files:
+
+    docker compose -f server/compose.yaml -f server/compose.nologin.yaml up -d --wait
+
+To get the login back, start it with `server/compose.yaml` only. The no-login mode refuses to start for
+any address other than `http://localhost`.
+
 ## Two APIs
 
 | Public, port 8000 | |
@@ -81,6 +95,7 @@ In a Linux container with `pip-tools`, in this folder:
 
 ## Not done yet
 
+- Remove the no-login mode before hosting
 - The public form on the website, and new privacy text
 - Deleting old reports, backups, monitoring and HTTPS
 - A way to change the tables later without losing data. `db/` only runs on a new, empty database

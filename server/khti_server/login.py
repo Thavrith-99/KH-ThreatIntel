@@ -49,6 +49,15 @@ class Settings:
         self.rp_id = self.origin.split("://")[1].split(":")[0]
 
 
+def local_token() -> str | None:
+    """A session for the no-login mode, or None. That mode works only on this computer."""
+    if os.environ.get("KHTI_NO_LOGIN") != "1":
+        return None
+    if not Settings().origin.startswith("http://localhost:"):
+        raise RuntimeError("KHTI_NO_LOGIN is only for http://localhost")
+    return secrets.token_urlsafe(32)
+
+
 class Challenges:
     """Random numbers that a passkey must sign. Each works once, for five minutes."""
 
@@ -100,13 +109,14 @@ class Person(BaseModel):
     id: int
     name: str
     role: Literal["reviewer", "owner"]
+    needs_login: bool = True
 
 
 Token = Annotated[str | None, Cookie(alias=COOKIE)]
 
 
-def session(token: Token = None) -> bytes:
-    return _hash(token or "")
+def session(request: Request, token: Token = None) -> bytes:
+    return _hash(request.app.state.local_token or token or "")
 
 
 Session = Annotated[bytes, Depends(session)]
@@ -115,9 +125,12 @@ Session = Annotated[bytes, Depends(session)]
 def reviewer(request: Request, who: Session) -> Person:
     with request.app.state.pool.connection() as db:
         row = db.execute("SELECT * FROM khti.me(%s)", (who,)).fetchone()
+        if not row and request.app.state.local_token:
+            db.execute("SELECT khti.local_session(%s)", (who,))
+            row = db.execute("SELECT * FROM khti.me(%s)", (who,)).fetchone()
     if not row:
         raise HTTPException(401, "Login needed")
-    return Person(**row)
+    return Person(**row, needs_login=request.app.state.local_token is None)
 
 
 Reviewer = Annotated[Person, Depends(reviewer)]

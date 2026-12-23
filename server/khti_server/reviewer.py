@@ -7,10 +7,11 @@ from typing import Annotated, Any, Literal
 from fastapi import FastAPI, HTTPException, Path, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from khti.models import Indicator
 from khti_server import text
 from khti_server.limits import Limiter
 from khti_server.login import Challenges, Reviewer, SameOrigin, Session, router
-from khti_server.web import make_app
+from khti_server.web import load_published, make_app
 
 Status = Literal["waiting", "evidence", "approved", "rejected"]
 Category = Literal["bank", "job", "money", "account", "file", "other"]
@@ -18,6 +19,7 @@ ItemId = Annotated[int, Path(ge=1, le=2**62)]
 
 
 def _start(app: FastAPI) -> None:
+    app.state.indicators = load_published()[0]
     app.state.challenges = Challenges()
     app.state.login_limiter = Limiter(60)
 
@@ -28,7 +30,7 @@ app.include_router(router)
 
 # The type of an item is the one that most people chose.
 ITEMS = """
-SELECT i.id, i.kind, i.value, i.language, i.status, i.signs, r.reports, r.category,
+SELECT i.id, i.kind, i.value, i.language, i.status, r.reports, r.category,
        r.source_app, r.first_day, r.last_day, khti.today() - r.first_day AS waiting_days
 FROM khti.item i JOIN LATERAL (
   SELECT count(*) AS reports, mode() WITHIN GROUP (ORDER BY category) AS category,
@@ -46,6 +48,13 @@ ORDER = {
 
 def _item(row: dict[str, Any]) -> dict[str, Any]:
     return {**row, "value": text.shown(row["kind"], row["value"])}
+
+
+@app.get("/v1/indicators")
+def indicators(_: Reviewer, request: Request) -> list[Indicator]:
+    """Our published list, for the checker in the dashboard."""
+    listed: list[Indicator] = request.app.state.indicators
+    return listed
 
 
 @app.get("/v1/items")

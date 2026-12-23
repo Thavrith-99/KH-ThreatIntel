@@ -41,7 +41,7 @@ def test_list_filter_and_order(reviewer, add):
     assert names(search="%") == []
     assert names(limit=1, offset=1) == [a]
     first = reviewer.get("/v1/items").json()["items"][0]
-    assert (first["reports"], first["waiting_days"], first["signs"]) == (5, 9, None)
+    assert (first["reports"], first["waiting_days"]) == (5, 9)
 
 
 @pytest.mark.parametrize(
@@ -136,3 +136,15 @@ def test_overview_of_an_empty_database(reviewer):
     data = reviewer.get("/v1/overview").json()
     assert (data["reports"], data["rising"], data["longest_wait"]) == (0, [], 0)
     assert reviewer.get("/v1/items").json()["items"] == []
+
+
+def test_the_checker_gets_the_published_list(monkeypatch, visitor):
+    from conftest import ROOT, start_session
+    from khti_server.reviewer import app
+    from khti_server.web import load_published
+
+    monkeypatch.setenv("KHTI_DATA", str(ROOT / "tests" / "sample-data"))
+    app.state.indicators = load_published()[0]
+    visitor.cookies.set("__Host-khti", start_session())
+    listed = visitor.get("/v1/indicators").json()
+    assert len(listed) == 3 and {i["origin"] for i in listed} == {"sample"}

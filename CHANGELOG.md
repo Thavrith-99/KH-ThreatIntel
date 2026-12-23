@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- V2, fourth step: the dashboard shows what the website's checker finds in each item
 - V2, third step: the dashboard shows and changes the real local data. Local use only
 - V2, second step: passkey login, two roles and an account log for reviewers. Local use only
 - V2, first step: a database and two APIs for local use, in `server/`. Not online, and not connected to the

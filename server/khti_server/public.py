@@ -2,19 +2,15 @@
 
 from __future__ import annotations
 
-import os
-from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
-from khti.csv_io import load_indicators
 from khti.models import Indicator, Report
-from khti.reports_io import load_reports
 from khti_server import lookup, text
 from khti_server.limits import Limiter
-from khti_server.web import make_app
+from khti_server.web import load_published, make_app
 
 DAILY_LIMIT = 500
 PER_HOUR = 5
@@ -22,12 +18,7 @@ NOTE = "Not found does not mean it is safe."
 
 
 def _start(app: FastAPI) -> None:
-    root = Path(os.environ.get("KHTI_DATA", "."))
-    indicators, e1 = load_indicators(root / "indicators" / "indicators.csv")
-    reports, e2 = load_reports(root / "reports")
-    if e1 or e2:
-        raise RuntimeError(f"published data has {len(e1) + len(e2)} problems: run khti validate")
-    app.state.indicators, app.state.reports = indicators, reports
+    app.state.indicators, app.state.reports = load_published()
     app.state.limiter = Limiter(PER_HOUR)
 
 

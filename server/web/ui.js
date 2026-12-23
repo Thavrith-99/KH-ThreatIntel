@@ -1,9 +1,18 @@
+import { check } from './checker.js';
+
 // Small helpers. Reports and names come from strangers, so text only ever goes in as text, never as HTML.
 export const $ = (id) => document.getElementById(id);
 export const CATEGORIES = { bank: 'Fake bank', job: 'Fake job', money: 'Asks for money', account: 'Account theft', file: 'Harmful file or app', other: 'Other' };
 export const KINDS = { link: 'Link', message: 'Message', file: 'File', telegram: 'Telegram name' };
 export const APPS = { telegram: 'Telegram', sms: 'SMS', facebook: 'Facebook', email: 'Email', other: 'Other' };
 export const STATUS = { waiting: 'Waiting', evidence: 'Needs evidence', approved: 'Approved', rejected: 'Rejected' };
+
+// The checker of the website, in this browser. The answer helps you, but the decision is yours.
+let listed;
+export async function checkAll(items) {
+  listed ??= await api('indicators');
+  return new Map(items.map((i) => [i.id, check(i.kind, i.value, listed)]));
+}
 
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export const dayName = (day) => new Date(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });

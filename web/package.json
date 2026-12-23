@@ -7,6 +7,7 @@
     "build": "astro check && astro build",
     "preview": "astro preview --host 127.0.0.1 --port 4321",
     "test": "vitest run",
+    "checker": "node checker.mjs",
     "accuracy": "node accuracy/run.mjs",
     "e2e": "playwright test"
   },

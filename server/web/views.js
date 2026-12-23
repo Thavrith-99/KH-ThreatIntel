@@ -1,4 +1,4 @@
-import { $, APPS, CATEGORIES, KINDS, STATUS, api, dayChart, dayName, el, plural, select, svg, table, tell, timeName } from './ui.js';
+import { $, APPS, CATEGORIES, KINDS, STATUS, api, checkAll, dayChart, dayName, el, plural, select, svg, table, tell, timeName } from './ui.js';
 
 const PAGE = 50;
 const fresh = { status: 'waiting', category: '', search: '', open: null, shown: PAGE };
@@ -9,6 +9,7 @@ const MANY = 5;
 
 const ago = (n) => (n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`);
 const daysSince = (day, today) => Math.round((Date.parse(today) - Date.parse(day)) / 864e5);
+const warns = (found) => ['red', 'high', 'yellow'].includes(found[0]?.level);
 const span = (text, name) => el('span', { text, class: name });
 
 export function makeViews({ draw, run }) {
@@ -23,6 +24,7 @@ export function makeViews({ draw, run }) {
     const [data, top] = await Promise.all([api(`overview?days=${state.days}`), api(`items?status=waiting&limit=${MANY}`)]);
     const waiting = data.by_status.waiting ?? 0;
     const first = top.items.filter((i) => i.reports >= MANY);
+    const found = await checkAll(first);
     const counts = Object.fromEntries(data.by_category.map((c) => [c.category, c.reports]));
     const types = Object.entries(CATEGORIES).map(([key, name]) => [key, name, counts[key] ?? 0]).sort((a, b) => b[2] - a[2]);
     const most = Math.max(1, ...types.map((t) => t[2]));
@@ -34,7 +36,7 @@ export function makeViews({ draw, run }) {
         el('p', { text: waiting ? `The longest wait is ${plural(data.longest_wait, 'day')}, and the goal is 3.${late ? ' Some items are late.' : ''}` : 'New reports appear here.' })),
       first.length ? el('ul', { class: 'panel list first' }, ...first.map((i) => el('li', {}, el('button', { type: 'button', class: 'row', on: { click: () => openReview({ open: i.id }) } },
         el('span', { class: 'big' }, String(i.reports), el('small', { text: 'reports' })),
-        el('span', {}, span(i.value, 'value'), el('span', { class: 'meta' }, span(CATEGORIES[i.category]), span(`waiting ${plural(i.waiting_days, 'day')}`, i.waiting_days > 3 ? 'late' : ''))),
+        el('span', {}, span(i.value, 'value'), el('span', { class: 'meta' }, span(CATEGORIES[i.category]), warns(found.get(i.id)) ? span(found.get(i.id)[0].title, 'tag') : null, span(`waiting ${plural(i.waiting_days, 'day')}`, i.waiting_days > 3 ? 'late' : ''))),
         span('Review', 'go'))))) : null,
       el('div', { class: 'head sub' },
         el('div', {}, el('h2', { text: `${plural(data.reports, 'report')} received` }), el('p', { class: 'muted', text: `In the last ${state.days} days. It was ${data.reports_before} in the ${state.days} days before.` })),
@@ -62,6 +64,7 @@ export function makeViews({ draw, run }) {
     const open = state.open ?? (innerWidth >= 960 ? items[0]?.id : null);
     // An item opened from the overview may be further down the list, so it is loaded by its number.
     const item = open ? await api(`items/${open}`) : null;
+    const found = await checkAll(item ? [...items, item] : items);
     const search = el('input', { type: 'search', id: 'search', maxlength: 200, value: state.search, on: { change: (e) => set({ search: e.target.value.trim(), open: null, shown: PAGE }) } });
     return [
       el('div', { class: 'head' }, el('div', {}, el('h1', { text: 'Review' }), el('p', { class: 'muted', text: `${plural(total, 'item')}. The same item reported many times is shown once.` })),
@@ -73,14 +76,14 @@ export function makeViews({ draw, run }) {
       el('div', { class: 'grid review' },
         el('section', { class: 'panel', 'aria-label': 'Items' },
           items.length ? el('ul', { class: 'list' }, ...items.map((i) => el('li', {}, el('button', { type: 'button', class: 'row', 'aria-current': i.id === open ? 'true' : undefined, on: { click: async () => { state.open = i.id; await draw(); $('detail')?.focus(); } } },
-            span(i.value, 'value'), el('span', { class: 'meta' }, span(plural(i.reports, 'report')), span(CATEGORIES[i.category]), span(`last ${ago(daysSince(i.last_day, today))}`), span(STATUS[i.status], 'tag'))))))
+            span(i.value, 'value'), el('span', { class: 'meta' }, span(plural(i.reports, 'report')), span(CATEGORIES[i.category]), span(`last ${ago(daysSince(i.last_day, today))}`), warns(found.get(i.id)) ? span(found.get(i.id)[0].title, 'tag') : null, span(STATUS[i.status], 'tag'))))))
             : el('p', { class: 'pad', text: 'No items match. Change the filters above.' }),
           total > items.length ? el('div', { class: 'pad' }, act(`Show more (${total - items.length} left)`, () => set({ shown: state.shown + PAGE }))) : null),
-        item ? detail(item) : null),
+        item ? detail(item, found.get(item.id)) : null),
     ];
   }
 
-  function detail(item) {
+  function detail(item, found) {
     const draft = (drafts[item.id] ??= { reason: '', confidence: '' });
     const keep = (name) => ({ input: (e) => { draft[name] = e.target.value; } });
     const note = el('textarea', { rows: 3, maxlength: 2000, on: keep('reason') });
@@ -105,8 +108,12 @@ export function makeViews({ draw, run }) {
       el('div', { class: 'pad stack' }, el('h2', { text: `Item ${item.id}: ${KINDS[item.kind]}` }), el('p', { class: 'value long', text: item.value }), el('p', { class: 'muted', text: 'Shown as text only. The server never opens it.' })),
       el('div', { class: 'pad' }, el('dl', { class: 'facts' }, fact('Status', STATUS[item.status]), fact('Type', CATEGORIES[item.category]), fact('Reports', String(item.reports)), fact('First and last', `${dayName(item.first_day)} to ${dayName(item.last_day)}`), fact('Mostly from', APPS[item.source_app]), fact('Language', item.language === 'km' ? 'Khmer' : 'English'))),
       el('div', { class: 'pad stack' }, el('h3', { text: 'What the checker found' }),
-        item.signs === null ? el('p', { text: 'The checker is not connected yet. Look carefully yourself.' })
-          : item.signs.length ? el('ul', { class: 'plain' }, ...item.signs.map((s) => el('li', { text: s }))) : el('p', { text: 'No common signs. Look carefully, because this may be a real website.' })),
+        ...(found.length ? found.slice(0, 5).flatMap((f) => [
+          el('p', {}, el('strong', { text: f.title }), f.about && f.about !== item.value ? `: ${f.about}` : null),
+          el('ul', { class: 'plain' }, ...f.reasons.map((r) => el('li', { text: r }))),
+        ]) : [el('p', { text: 'No common signs of a scam. This does not mean it is safe.' })]),
+        found.length > 5 ? el('p', { text: `And ${found.length - 5} more links.` }) : null,
+        el('p', { class: 'muted', text: 'This is the checker of the website. It can be wrong, so look yourself too.' })),
       el('div', { class: 'pad stack' }, el('h3', { text: 'Your decision' }),
         el('label', { text: 'Why, and what evidence did you see?' }, note), el('label', { text: 'How sure are you? (needed to approve)' }, confidence), problem,
         el('div', { class: 'buttons' }, decide('Approve', 'approved', 'main'), decide('Needs evidence', 'evidence'), decide('Reject', 'rejected'), item.status !== 'waiting' ? decide('Send back to waiting', 'waiting') : null),

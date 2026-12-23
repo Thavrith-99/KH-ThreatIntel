@@ -56,6 +56,12 @@ Approving does not publish anything.
 
 A person who controls the database superuser can still change everything. That password is only in `.env`.
 
+## Scam checker
+
+The dashboard uses the checker of the website, in the reviewer's browser. The server does not run it, and
+nothing is stored: the `signs` column stays empty. After a change in `web/src/`, run `npm run checker` in
+`web/` to update `server/web/checker.js`. CI fails when it is out of date.
+
 ## Limits
 
 5 reports an hour for each address, 500 a day in total, 2,000 characters each. Addresses are kept in
@@ -75,7 +81,6 @@ In a Linux container with `pip-tools`, in this folder:
 
 ## Not done yet
 
-- The scam checker does not look at new items, so `signs` is empty
 - The public form on the website, and new privacy text
 - Deleting old reports, backups, monitoring and HTTPS
 - A way to change the tables later without losing data. `db/` only runs on a new, empty database

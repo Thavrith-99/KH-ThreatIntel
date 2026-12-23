@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -14,6 +15,10 @@ from psycopg.rows import DictRow, dict_row
 from psycopg_pool import ConnectionPool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from khti.csv_io import load_indicators
+from khti.models import Indicator, Report
+from khti.reports_io import load_reports
 
 MAX_BODY = 32 * 1024
 HEADERS = [
@@ -74,6 +79,15 @@ async def _bad_request(_: Request, error: Exception) -> JSONResponse:
         for e in error.errors()
     ]
     return JSONResponse({"detail": problems}, 422)
+
+
+def load_published() -> tuple[list[Indicator], list[Report]]:
+    root = Path(os.environ.get("KHTI_DATA", "."))
+    indicators, e1 = load_indicators(root / "indicators" / "indicators.csv")
+    reports, e2 = load_reports(root / "reports")
+    if e1 or e2:
+        raise RuntimeError(f"published data has {len(e1) + len(e2)} problems: run khti validate")
+    return indicators, reports
 
 
 def _connect() -> Pool:

@@ -4,9 +4,18 @@ import { makeViews } from './views.js';
 let me = null;
 let turn = 0;
 
+// Remembers only that this browser has a passkey, to show the right box first.
+const KNOWN = 'khti-device-is-set-up';
+function showBox(login) {
+  $('known-box').hidden = !login;
+  $('setup-box').hidden = login;
+}
+
 function showLogin() {
   me = null;
   $('main').replaceChildren(); // Nothing stays on the screen after a session ends.
+  document.body.classList.add('login');
+  showBox(localStorage.getItem(KNOWN) !== null);
   $('login-box').hidden = false;
   $('nav').hidden = $('me').hidden = true;
 }
@@ -22,7 +31,8 @@ async function run(action) {
       say('Your session ended. Log in again. What you typed is still there.');
     } else {
       // The browser gives this error when the person closes the passkey window.
-      say(error.name === 'NotAllowedError' ? 'The passkey window was closed. Nothing was changed.' : error.message);
+      say(error.name === 'NotAllowedError' ? $('known-box').hidden ? 'The device setup was not finished. Your code still works, so try again.'
+        : 'You are not logged in. Try again. If this device was never set up, choose "Set it up with a code".' : error.message);
     }
   }
 }
@@ -54,6 +64,8 @@ async function start() {
     if (error.status === 401) return;
     throw error;
   }
+  localStorage.setItem(KNOWN, '1');
+  document.body.classList.remove('login');
   $('login-box').hidden = true;
   $('nav').hidden = $('me').hidden = false;
   $('nav-people').hidden = me.role !== 'owner';
@@ -76,6 +88,8 @@ on('setup', 'submit', async () => {
   $('code').value = '';
   await start();
 });
+on('to-login', 'click', () => { showBox(true); $('login').focus(); });
+on('to-setup', 'click', () => { showBox(false); $('code').focus(); });
 on('logout', 'click', async () => { await api('logout', {}); location.reload(); });
 addEventListener('hashchange', async () => { await draw(); scrollTo(0, 0); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); });

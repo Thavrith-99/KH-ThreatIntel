@@ -17,7 +17,7 @@ Made-up reports to look at (in PowerShell, use `Get-Content server/db/sample.sql
 
        docker exec khti-server-db-1 psql -U postgres -d khti -Atc "SELECT khti.owner_code()"
 
-2. Open http://localhost:8001 and choose **First time, or a new device?**
+2. Open http://localhost:8001. On a browser that was used before, choose **Set it up with a code**.
 3. Paste the code, then use your fingerprint, face or PIN. The dashboard opens.
 
 Do the same to add a second passkey, or when you lose the first one. An owner can add other people on the

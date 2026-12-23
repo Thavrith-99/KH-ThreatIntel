@@ -23,20 +23,30 @@
       </div>
     </header>
     <main class="wrap page">
-      <p id="message" role="alert"></p>
-      <section id="login-box" class="panel pad stack" hidden>
-        <h1>Log in</h1>
-        <p>Use the fingerprint, face or PIN of your phone or computer. There is no password.</p>
-        <button id="login" class="button main">Log in with a passkey</button>
-        <details>
-          <summary>First time, or a new device?</summary>
+      <section id="login-box" hidden>
+        <h1>Review scam reports</h1>
+        <p class="lead">This page is only for the KH-ThreatIntel team. Here you read the scams that people send us, and decide which ones are real.</p>
+        <div class="panel pad stack" id="setup-box">
+          <h2>Set up this device</h2>
+          <p>You do this once. After that, you log in with your fingerprint, face or PIN. There is no password.</p>
           <form id="setup" class="stack">
-            <label for="code">Setup code</label>
-            <input id="code" autocomplete="off" spellcheck="false" required minlength="20" maxlength="100" />
-            <button class="button">Add a passkey</button>
+            <div>
+              <label for="code">Setup code</label>
+              <input id="code" autocomplete="off" spellcheck="false" required minlength="20" maxlength="100" aria-describedby="code-help" />
+            </div>
+            <p id="code-help" class="muted">You get this code from the project owner. It works once.</p>
+            <button class="button main">Set up this device</button>
           </form>
-        </details>
+          <p>Already set up? <button type="button" class="link" id="to-login">Log in</button></p>
+        </div>
+        <div class="panel pad stack" id="known-box" hidden>
+          <h2>Log in</h2>
+          <p>Use the fingerprint, face or PIN of this device.</p>
+          <button id="login" class="button main">Log in</button>
+          <p>New device, or no passkey yet? <button type="button" class="link" id="to-setup">Set it up with a code</button></p>
+        </div>
       </section>
+      <p id="message" role="alert"></p>
       <div id="main" tabindex="-1"></div>
     </main>
     <div id="tip" role="status" hidden></div>

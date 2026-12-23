@@ -1,8 +1,8 @@
-/** The checker of the website, for the reviewers' dashboard. `npm run checker` builds it into server/web/. */
-import { checkMessage } from './lib/message';
-import type { Indicator, Result } from './lib/types';
-import { checkStrings } from './i18n';
-import brands from './data/brands.json';
+/** The checker of the website, for the reviewers' dashboard. */
+import { checkMessage } from '../lib/message';
+import type { Indicator, Result } from '../lib/types';
+import { checkStrings } from '../i18n';
+import brands from '../data/brands.json';
 
 export interface Found {
   level: Result['level'];

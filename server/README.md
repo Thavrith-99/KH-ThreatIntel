@@ -70,11 +70,14 @@ Approving does not publish anything.
 
 A person who controls the database superuser can still change everything. That password is only in `.env`.
 
-## Scam checker
+## Dashboard and scam checker
 
-The dashboard uses the checker of the website, in the reviewer's browser. The server does not run it, and
-nothing is stored: the `signs` column stays empty. After a change in `web/src/`, run `npm run checker` in
-`web/` to update `server/web/checker.js`. CI fails when it is out of date.
+The dashboard is TypeScript, in `web/src/dashboard/`. It has no framework. After a change there or in the
+website's checker, run `npm run dashboard` in `web/` to update `server/web/app.js`. CI fails when that file
+is out of date.
+
+It uses the checker of the website, in the reviewer's browser. The server does not run it, and nothing is
+stored: the `signs` column stays empty.
 
 ## Limits
 
@@ -85,6 +88,11 @@ memory for one hour at most, never in the database or the logs. A restart forget
 
     docker compose -f server/compose.test.yaml run --build --rm tests
     docker compose -f server/compose.test.yaml down
+
+Dashboard, in a real browser with a temporary database. Stop your own server first, because it uses the same
+ports. In `web/`:
+
+    npm run e2e:dashboard
 
 ## Lock the packages again
 

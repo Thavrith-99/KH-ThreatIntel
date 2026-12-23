@@ -7,9 +7,10 @@
     "build": "astro check && astro build",
     "preview": "astro preview --host 127.0.0.1 --port 4321",
     "test": "vitest run",
-    "checker": "node checker.mjs",
+    "dashboard": "node dashboard.mjs",
     "accuracy": "node accuracy/run.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:dashboard": "playwright test -c playwright.dashboard.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/kantumruy-pro": "5.3.1",

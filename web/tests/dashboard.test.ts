@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { check } from '../src/reviewer';
+import { check } from '../src/dashboard/checker';
 
 const levels = (kind: string, text: string) => check(kind, text, []).map((f) => f.level);
 

@@ -80,9 +80,11 @@ def items(
                 ORDER BY {ORDER[order]} LIMIT %(limit)s OFFSET %(offset)s"""  # noqa: S608  # nosec B608
     with request.app.state.pool.connection() as db:
         rows = db.execute(query, values).fetchall()
+        today = db.execute("SELECT khti.today() AS day").fetchone()["day"]
     total = rows[0]["total"] if rows else 0
     return {
         "total": total,
+        "today": today,
         "items": [_item({k: v for k, v in r.items() if k != "total"}) for r in rows],
     }
 
@@ -184,10 +186,25 @@ def overview(
         by_status = db.execute(
             "SELECT status, count(*) AS items FROM khti.item GROUP BY status"
         ).fetchall()
+        rising = db.execute(
+            """SELECT i.id, i.kind, i.value, i.status, x.now, x.was FROM (
+                 SELECT item_id, count(*) FILTER (WHERE day > khti.today() - 3) AS now,
+                        count(*) FILTER (WHERE day <= khti.today() - 3) AS was
+                 FROM khti.report WHERE day > khti.today() - 6 GROUP BY item_id
+               ) x JOIN khti.item i ON i.id = x.item_id
+               WHERE x.now >= 3 AND x.now > x.was ORDER BY x.now - x.was DESC, i.id LIMIT 5"""
+        ).fetchall()
+        wait = db.execute(
+            """SELECT coalesce(khti.today() - min(r.day), 0) AS days
+               FROM khti.report r JOIN khti.item i ON i.id = r.item_id
+               WHERE i.status = 'waiting'"""
+        ).fetchone()
     return {
         "per_day": per_day,
         "reports": sum(r["reports"] for r in per_day),
         "reports_before": before["n"],
         "by_category": by_category,
         "by_status": {r["status"]: r["items"] for r in by_status},
+        "rising": [_item(r) for r in rising],
+        "longest_wait": wait["days"],
     }

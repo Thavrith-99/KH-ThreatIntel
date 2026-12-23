@@ -3,60 +3,43 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>KH-ThreatIntel reviewers</title>
+    <meta name="robots" content="noindex" />
+    <title>Dashboard - KH-ThreatIntel</title>
+    <link rel="icon" href="favicon.svg" />
     <link rel="stylesheet" href="style.css" />
     <script src="app.js" type="module"></script>
   </head>
   <body>
-    <header><strong>KH-ThreatIntel</strong> <span>Reviewers</span></header>
-    <main>
+    <header>
+      <div class="wrap bar">
+        <span class="brand"><img src="logo.svg" alt="" width="34" height="34" /><span><b>KH</b>-ThreatIntel <small>Dashboard</small></span></span>
+        <nav id="nav" aria-label="Dashboard" hidden>
+          <a href="#overview">Overview</a>
+          <a href="#review">Review <span id="nav-count" class="count"></span></a>
+          <a href="#activity">Activity log</a>
+          <a href="#people" id="nav-people">People</a>
+        </nav>
+        <p id="me" hidden><span id="who"></span> <button id="logout" class="button">Log out</button></p>
+      </div>
+    </header>
+    <main class="wrap page">
       <p id="message" role="alert"></p>
-
-      <section id="out" hidden>
+      <section id="login-box" class="panel pad stack" hidden>
         <h1>Log in</h1>
         <p>Use the fingerprint, face or PIN of your phone or computer. There is no password.</p>
-        <button id="login" class="main">Log in with a passkey</button>
+        <button id="login" class="button main">Log in with a passkey</button>
         <details>
           <summary>First time, or a new device?</summary>
-          <form id="setup">
+          <form id="setup" class="stack">
             <label for="code">Setup code</label>
             <input id="code" autocomplete="off" spellcheck="false" required minlength="20" maxlength="100" />
-            <button>Add a passkey</button>
+            <button class="button">Add a passkey</button>
           </form>
         </details>
       </section>
-
-      <section id="in" hidden>
-        <h1>You are logged in</h1>
-        <p><span id="who"></span>. After 30 minutes without use, you must log in again.</p>
-        <button id="logout">Log out</button>
-      </section>
-
-      <section id="owner" hidden>
-        <h2>People</h2>
-        <div class="scroll" tabindex="0" role="region" aria-label="People">
-          <table>
-            <thead><tr><th>Name</th><th>Role</th><th>Passkeys</th><th>Status</th><th>Actions</th></tr></thead>
-            <tbody id="people"></tbody>
-          </table>
-        </div>
-        <div id="newcode" hidden>
-          <p>Setup code for <strong id="codename"></strong>. It works once, for 24 hours, and is shown only now:</p>
-          <p><code id="codevalue"></code></p>
-        </div>
-        <form id="add">
-          <label for="name">Name</label>
-          <input id="name" required maxlength="80" autocomplete="off" />
-          <label for="role">Role</label>
-          <select id="role">
-            <option value="reviewer">Reviewer: can read and decide</option>
-            <option value="owner">Owner: can also manage people</option>
-          </select>
-          <button>Add this person</button>
-        </form>
-        <h2>Account log</h2>
-        <ul id="log"></ul>
-      </section>
+      <div id="main" tabindex="-1"></div>
     </main>
+    <div id="tip" role="status" hidden></div>
+    <p id="live" class="hidden" aria-live="polite"></p>
   </body>
 </html>

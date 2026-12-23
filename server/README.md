@@ -1,7 +1,7 @@
 # Server (V2)
 
-Status: **for this computer only**. Database, API and passkey
-login. No hosting, no real reports.
+Status: **for this computer only**. Database, API, passkey login
+and dashboard. No hosting, no real reports.
 
     python server/setup.py                                   # once: makes server/.env with new secrets
     docker compose -f server/compose.yaml up -d --build --wait
@@ -18,7 +18,7 @@ Made-up reports to look at (in PowerShell, use `Get-Content server/db/sample.sql
        docker exec khti-server-db-1 psql -U postgres -d khti -Atc "SELECT khti.owner_code()"
 
 2. Open http://localhost:8001 and choose **First time, or a new device?**
-3. Paste the code, then use your fingerprint, face or PIN.
+3. Paste the code, then use your fingerprint, face or PIN. The dashboard opens.
 
 Do the same to add a second passkey, or when you lose the first one. An owner can add other people on the
 same page. A session ends after 30 minutes without use, and after 12 hours in any case.
@@ -75,7 +75,6 @@ In a Linux container with `pip-tools`, in this folder:
 
 ## Not done yet
 
-- The dashboard still uses its own made-up data. It is not connected
 - The scam checker does not look at new items, so `signs` is empty
 - The public form on the website, and new privacy text
 - Deleting old reports, backups, monitoring and HTTPS

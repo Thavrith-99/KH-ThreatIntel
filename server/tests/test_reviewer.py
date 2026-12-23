@@ -115,3 +115,24 @@ def test_overview_numbers_agree(reviewer, add):
     assert data["by_status"] == {"waiting": 3}
     assert reviewer.get("/v1/overview", params={"category": "job"}).json()["reports"] == 1
     assert reviewer.get("/v1/overview", params={"days": 0}).status_code == 422
+
+
+def test_rising_items_and_the_longest_wait(reviewer, add):
+    add("https://new.example/", days=0, times=4)
+    add("https://few.example/", days=1, times=2)
+    add("https://old.example/", days=4, times=9)
+    done = add("https://done.example/", days=20)
+    data = reviewer.get("/v1/overview").json()
+    assert [(r["value"], r["now"], r["was"]) for r in data["rising"]] == [
+        ("hxxps://new[.]example/", 4, 0)
+    ]
+    assert data["longest_wait"] == 20
+    body = {"action": "rejected", "reason": "test"}
+    assert reviewer.post(f"/v1/items/{done}/decisions", json=body).status_code == 201
+    assert reviewer.get("/v1/overview").json()["longest_wait"] == 4
+
+
+def test_overview_of_an_empty_database(reviewer):
+    data = reviewer.get("/v1/overview").json()
+    assert (data["reports"], data["rising"], data["longest_wait"]) == (0, [], 0)
+    assert reviewer.get("/v1/items").json()["items"] == []

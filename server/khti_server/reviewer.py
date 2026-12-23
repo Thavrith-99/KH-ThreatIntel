@@ -1,18 +1,15 @@
-"""Reviewer API, for the dashboard. Every call needs the local token.
-
-The token is only for work on this computer. Passkey login replaces it in the next step.
-"""
+"""Reviewer API, for the dashboard. Everything except the login itself needs a session."""
 
 from __future__ import annotations
 
-import os
-import secrets
 from typing import Annotated, Any, Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Path, Query, Request
+from fastapi import FastAPI, HTTPException, Path, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from khti_server import text
+from khti_server.limits import Limiter
+from khti_server.login import Challenges, Reviewer, SameOrigin, Session, router
 from khti_server.web import make_app
 
 Status = Literal["waiting", "evidence", "approved", "rejected"]
@@ -21,27 +18,13 @@ ItemId = Annotated[int, Path(ge=1, le=2**62)]
 
 
 def _start(app: FastAPI) -> None:
-    token = os.environ.get("KHTI_REVIEWER_TOKEN", "")
-    if len(token) < 32:
-        raise RuntimeError("KHTI_REVIEWER_TOKEN is missing or too short: run setup.py")
-    app.state.token = token
+    app.state.challenges = Challenges()
+    app.state.login_limiter = Limiter(60)
 
 
 app = make_app("KH-ThreatIntel reviewer API", _start)
-
-
-def reviewer(request: Request, authorization: Annotated[str, Header()] = "") -> int:
-    expected = f"Bearer {request.app.state.token}"
-    if not secrets.compare_digest(authorization.encode(), expected.encode()):
-        raise HTTPException(401, "Login needed", {"WWW-Authenticate": "Bearer"})
-    with request.app.state.pool.connection() as db:
-        row = db.execute("SELECT id FROM khti.reviewer WHERE name = 'Owner' AND active").fetchone()
-    if not row:
-        raise HTTPException(403, "This reviewer is not active")
-    return int(row["id"])
-
-
-Reviewer = Annotated[int, Depends(reviewer)]
+app.add_middleware(SameOrigin)
+app.include_router(router)
 
 # The type of an item is the one that most people chose.
 ITEMS = """
@@ -140,11 +123,13 @@ class Decision(BaseModel):
 
 # Approving does not publish anything. It only changes the status here.
 @app.post("/v1/items/{item_id}/decisions", status_code=201)
-def decide(who: Reviewer, item_id: ItemId, body: Decision, request: Request) -> dict[str, str]:
+def decide(
+    _: Reviewer, who: Session, item_id: ItemId, body: Decision, request: Request
+) -> dict[str, str]:
     with request.app.state.pool.connection() as db:
         row = db.execute(
             "SELECT khti.decide(%s, %s, %s, %s, %s) AS saved",
-            (item_id, who, body.action, body.reason, body.confidence),
+            (who, item_id, body.action, body.reason, body.confidence),
         ).fetchone()
     if not row["saved"]:
         raise HTTPException(404, "No such item")

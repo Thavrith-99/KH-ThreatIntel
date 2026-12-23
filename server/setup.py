@@ -4,7 +4,7 @@ import os
 import secrets
 from pathlib import Path
 
-NAMES = ["POSTGRES_PASSWORD", "PUBLIC_DB_PASSWORD", "REVIEWER_DB_PASSWORD", "KHTI_REVIEWER_TOKEN"]
+NAMES = ["POSTGRES_PASSWORD", "PUBLIC_DB_PASSWORD", "REVIEWER_DB_PASSWORD"]
 path = Path(__file__).with_name(".env")
 try:
     handle = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)

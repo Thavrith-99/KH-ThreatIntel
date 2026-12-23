@@ -1,6 +1,7 @@
 # Server (V2)
 
-Status: **for this computer only**. Database and API. No hosting, no real reports, no passkey login yet.
+Status: **for this computer only**. Database, API and passkey
+login. No hosting, no real reports.
 
     python server/setup.py                                   # once: makes server/.env with new secrets
     docker compose -f server/compose.yaml up -d --build --wait
@@ -10,6 +11,22 @@ Made-up reports to look at (in PowerShell, use `Get-Content server/db/sample.sql
 
     docker exec -i khti-server-db-1 psql -q -U postgres -d khti < server/db/sample.sql
 
+## Log in
+
+1. Get a setup code. It works once, for 15 minutes:
+
+       docker exec khti-server-db-1 psql -U postgres -d khti -Atc "SELECT khti.owner_code()"
+
+2. Open http://localhost:8001 and choose **First time, or a new device?**
+3. Paste the code, then use your fingerprint, face or PIN.
+
+Do the same to add a second passkey, or when you lose the first one. An owner can add other people on the
+same page. A session ends after 30 minutes without use, and after 12 hours in any case.
+
+A database made before the login existed needs this once (in PowerShell, use `Get-Content ... |`):
+
+    docker exec -i khti-server-db-1 psql -1 -U postgres -d khti < server/db/003_login.sql
+
 ## Two APIs
 
 | Public, port 8000 | |
@@ -18,12 +35,13 @@ Made-up reports to look at (in PowerShell, use `Get-Content server/db/sample.sql
 | `POST /v1/lookup` | look up a link, domain, IP address or SHA-256 in our published list |
 | `GET /v1/reports`, `/v1/reports/{id}` | read our published reports |
 
-| Reviewer, port 8001, needs the token | |
+| Reviewer, port 8001, needs a login | |
 |---|---|
 | `GET /v1/items`, `/v1/items/{id}` | what people sent, equal reports joined |
 | `POST /v1/items/{id}/decisions` | approve, reject, ask for evidence, or send back. A reason is required |
 | `GET /v1/decisions` | activity log |
 | `GET /v1/overview` | numbers for the dashboard |
+| `/v1/reviewers`, `GET /v1/account-log` | owners only: manage people, and see who logged in |
 
 Approving does not publish anything.
 
@@ -31,6 +49,8 @@ Approving does not publish anything.
 
 - The public API's database user can only add a report. It cannot read one.
 - The reviewer API's user can add a decision, but cannot change or delete one.
+- The database itself checks the session for each decision and for managing people.
+- Codes and sessions are stored only as hashes. There are no passwords to steal.
 - The database and both APIs have no way to reach the internet, so they cannot open a link.
 - The proxy, the only part with internet access, cannot reach the database and holds no passwords.
 
@@ -55,7 +75,6 @@ In a Linux container with `pip-tools`, in this folder:
 
 ## Not done yet
 
-- Passkey login, roles and more than one reviewer. The token is only for local work
 - The dashboard still uses its own made-up data. It is not connected
 - The scam checker does not look at new items, so `signs` is empty
 - The public form on the website, and new privacy text

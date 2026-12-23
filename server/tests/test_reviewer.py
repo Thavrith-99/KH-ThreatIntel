@@ -1,39 +1,24 @@
 import pytest
 from conftest import connect
-from fastapi.testclient import TestClient
+
+OPEN = {"/v1/login", "/v1/login/options", "/v1/passkeys", "/v1/passkeys/options", "/v1/logout"}
 
 
-def test_every_address_needs_the_token(reviewer):
-    from khti_server.reviewer import app
-
-    paths = [
-        (m, r.path)
-        for r in app.routes
-        for m in getattr(r, "methods", ())
-        if r.path.startswith("/v1")
-    ]
-    assert len(paths) >= 5
-    for method, path in paths:
-        for token in ("", "Bearer ", "Bearer wrong", "Basic x", "Bearer é"):
-            response = reviewer.request(
-                method, path.replace("{item_id}", "1"), headers={"Authorization": token.encode()}
-            )
-            assert response.status_code == 401, (method, path)
-
-
-@pytest.mark.parametrize("token", ["", "short"])
-def test_it_does_not_start_without_a_strong_token(monkeypatch, token):
-    from khti_server.reviewer import app
-
-    monkeypatch.setenv("KHTI_REVIEWER_TOKEN", token)
-    with pytest.raises(RuntimeError), TestClient(app):
-        pass
+def test_every_address_needs_a_login(visitor):
+    paths = visitor.get("/openapi.json").json()["paths"]
+    closed = [(m, p) for p in paths for m in paths[p] if p.startswith("/v1") and p not in OPEN]
+    assert len(closed) >= 11
+    for method, path in closed:
+        for token in ("", "wrong", "x" * 5000):
+            visitor.cookies.set("__Host-khti", token)
+            url = path.replace("{item_id}", "1").replace("{reviewer_id}", "1")
+            assert visitor.request(method, url).status_code == 401, (method, path)
 
 
 def test_a_blocked_reviewer_cannot_read(reviewer):
     with connect("postgres") as db:
         db.execute("UPDATE khti.reviewer SET active = false")
-    assert reviewer.get("/v1/items").status_code == 403
+    assert reviewer.get("/v1/items").status_code == 401
 
 
 def test_list_filter_and_order(reviewer, add):

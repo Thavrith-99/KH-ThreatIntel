@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KH-ThreatIntel reviewers</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" type="module"></script>
+  </head>
+  <body>
+    <header><strong>KH-ThreatIntel</strong> <span>Reviewers</span></header>
+    <main>
+      <p id="message" role="alert"></p>
+
+      <section id="out" hidden>
+        <h1>Log in</h1>
+        <p>Use the fingerprint, face or PIN of your phone or computer. There is no password.</p>
+        <button id="login" class="main">Log in with a passkey</button>
+        <details>
+          <summary>First time, or a new device?</summary>
+          <form id="setup">
+            <label for="code">Setup code</label>
+            <input id="code" autocomplete="off" spellcheck="false" required minlength="20" maxlength="100" />
+            <button>Add a passkey</button>
+          </form>
+        </details>
+      </section>
+
+      <section id="in" hidden>
+        <h1>You are logged in</h1>
+        <p><span id="who"></span>. After 30 minutes without use, you must log in again.</p>
+        <button id="logout">Log out</button>
+      </section>
+
+      <section id="owner" hidden>
+        <h2>People</h2>
+        <div class="scroll" tabindex="0" role="region" aria-label="People">
+          <table>
+            <thead><tr><th>Name</th><th>Role</th><th>Passkeys</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="people"></tbody>
+          </table>
+        </div>
+        <div id="newcode" hidden>
+          <p>Setup code for <strong id="codename"></strong>. It works once, for 24 hours, and is shown only now:</p>
+          <p><code id="codevalue"></code></p>
+        </div>
+        <form id="add">
+          <label for="name">Name</label>
+          <input id="name" required maxlength="80" autocomplete="off" />
+          <label for="role">Role</label>
+          <select id="role">
+            <option value="reviewer">Reviewer: can read and decide</option>
+            <option value="owner">Owner: can also manage people</option>
+          </select>
+          <button>Add this person</button>
+        </form>
+        <h2>Account log</h2>
+        <ul id="log"></ul>
+      </section>
+    </main>
+  </body>
+</html>

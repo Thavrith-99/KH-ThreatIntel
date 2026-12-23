@@ -32,6 +32,7 @@ services:
       - data:/var/lib/postgresql
       - ./db/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
       - ./db/002_passwords.sh:/docker-entrypoint-initdb.d/002_passwords.sh:ro
+      - ./db/003_login.sql:/docker-entrypoint-initdb.d/003_login.sql:ro
     networks: [db]
     healthcheck:
       # The setup phase does not listen on TCP, so this waits until the setup is complete.
@@ -41,13 +42,23 @@ services:
 
   public:
     <<: *api
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=4)"]
+      interval: 60s
+      start_period: 30s
+      start_interval: 1s
     environment: { PGHOST: db, PGDATABASE: khti, PGUSER: khti_public, PGPASSWORD: "${PUBLIC_DB_PASSWORD}" }
     networks: [db, api]
 
   reviewer:
     <<: *api
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8001/health', timeout=4)"]
+      interval: 60s
+      start_period: 30s
+      start_interval: 1s
     command: ["uvicorn", "khti_server.reviewer:app", "--host", "0.0.0.0", "--port", "8001", "--no-access-log", "--forwarded-allow-ips", "*", "--no-server-header"]
-    environment: { PGHOST: db, PGDATABASE: khti, PGUSER: khti_reviewer, PGPASSWORD: "${REVIEWER_DB_PASSWORD}", KHTI_REVIEWER_TOKEN: "${KHTI_REVIEWER_TOKEN:?run setup.py first}" }
+    environment: { PGHOST: db, PGDATABASE: khti, PGUSER: khti_reviewer, PGPASSWORD: "${REVIEWER_DB_PASSWORD}", KHTI_HOSTS: localhost, KHTI_ORIGIN: "http://localhost:8001" }
     networks: [db, api]
 
   proxy:
@@ -61,10 +72,10 @@ services:
     environment: { XDG_CONFIG_HOME: /tmp, XDG_DATA_HOME: /tmp }
     mem_limit: 128m
     pids_limit: 128
-    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "./web:/srv:ro"]
     ports: ["127.0.0.1:8000:8000", "127.0.0.1:8001:8001"]
     networks: [api, local]
-    depends_on: [public, reviewer]
+    depends_on: { public: { condition: service_healthy }, reviewer: { condition: service_healthy } }
 
 volumes:
   data:

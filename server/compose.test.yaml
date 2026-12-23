@@ -17,6 +17,7 @@ services:
     volumes:
       - ./db/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
       - ./db/002_passwords.sh:/docker-entrypoint-initdb.d/002_passwords.sh:ro
+      - ./db/003_login.sql:/docker-entrypoint-initdb.d/003_login.sql:ro
     networks: [db]
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "khti"]

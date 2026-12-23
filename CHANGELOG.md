@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- V2, second step: passkey login, two roles and an account log for reviewers. Local use only
 - V2, first step: a database and two APIs for local use, in `server/`. Not online, and not connected to the
   website or the dashboard
 - First version: website, data format, khti command line, example rules, tests, Docker and CI.

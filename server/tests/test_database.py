@@ -4,7 +4,7 @@ import threading
 
 import psycopg
 import pytest
-from conftest import connect
+from conftest import connect, start_session
 
 ADD = "SELECT khti.add_report('message', %s, sha256(%s::bytea), 'en', 'bank', 'sms', %s) AS ok"
 DENIED = psycopg.errors.InsufficientPrivilege
@@ -40,7 +40,7 @@ def test_the_reviewer_user_can_only_read_tables(table):
 
 def test_each_user_has_only_its_own_functions():
     with connect("khti_public") as db, pytest.raises(DENIED):
-        db.execute("SELECT khti.decide(1, 1, 'approved', 'test', 'low')")
+        db.execute("SELECT khti.decide(sha256('x'), 1, 'approved', 'test', 'low')")
     with connect("khti_reviewer") as db, pytest.raises(DENIED):
         db.execute(ADD, ("a", b"a", 10))
     for user in ("khti_public", "khti_reviewer"):
@@ -54,9 +54,10 @@ def test_each_user_has_only_its_own_functions():
 
 def test_decisions_are_protected_even_from_their_owner(add):
     item = add("https://bad.example/")
+    start_session(token="t")
     with connect("khti_reviewer") as db:
         assert db.execute(
-            "SELECT khti.decide(%s, 1, 'rejected', 'test', NULL) AS ok", (item,)
+            "SELECT khti.decide(sha256('t'), %s, 'rejected', 'test', NULL) AS ok", (item,)
         ).fetchone()["ok"]
     with connect("postgres") as db:
         db.execute("SET ROLE khti_owner")

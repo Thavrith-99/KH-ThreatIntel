@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The landing page shows, with short motion, how a scam message and a false file name work
+- Newer PostgreSQL image, and a smaller Alpine image for the API
 - The dashboard code is now TypeScript, with permanent browser tests
 - The shield logo is back on the website, the dashboard and the sharing picture
 - V2: an optional mode without a login, only for made-up data on your own computer

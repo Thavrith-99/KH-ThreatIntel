@@ -46,3 +46,6 @@ Thumbs.db
 web/public/downloads/
 web/test-results/
 web/playwright-report/
+
+# Local database backups
+server/backups/

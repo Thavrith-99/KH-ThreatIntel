@@ -1,7 +1,9 @@
 # Build from the repository folder: docker compose -f server/compose.yaml build
-FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS api
+FROM python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc AS api
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/server:/app/src KHTI_DATA=/app
 WORKDIR /app
+# Security fixes that are newer than the base image.
+RUN apk upgrade --no-cache
 COPY server/requirements.txt server/requirements-dev.txt ./server/
 RUN pip install --no-cache-dir --root-user-action=ignore --require-hashes -r server/requirements.txt
 COPY src/khti ./src/khti

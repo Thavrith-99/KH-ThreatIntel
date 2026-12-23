@@ -1,3 +1,4 @@
+import './motion';
 import brands from '../data/brands.json';
 import indicators from '../data/generated/indicators.json';
 import { checkFile } from '../lib/check';

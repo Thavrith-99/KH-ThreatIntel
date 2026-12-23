@@ -16,3 +16,4 @@ web/.astro
 web/.samples
 !server
 server/.env
+server/backups

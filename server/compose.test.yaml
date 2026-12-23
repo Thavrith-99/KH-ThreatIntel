@@ -1,0 +1,39 @@
+# Tests with a new, empty database in memory and no way to reach the internet:
+#   docker compose -f server/compose.test.yaml run --build --rm tests
+#   docker compose -f server/compose.test.yaml down
+name: khti-server-test
+
+services:
+  db:
+    image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    user: postgres
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=16m,mode=1777", "/var/run/postgresql:mode=1777", "/var/lib/postgresql:size=300m,mode=1777"]
+    mem_limit: 512m
+    # Not secret: this database holds no real data and is gone after the tests.
+    environment: { POSTGRES_DB: khti, POSTGRES_PASSWORD: test-only, PUBLIC_DB_PASSWORD: test-only, REVIEWER_DB_PASSWORD: test-only }
+    volumes:
+      - ./db/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./db/002_passwords.sh:/docker-entrypoint-initdb.d/002_passwords.sh:ro
+    networks: [db]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "khti"]
+      interval: 1s
+      retries: 60
+
+  tests:
+    image: khti-server-test
+    build: { context: .., dockerfile: server/Dockerfile, target: test }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    mem_limit: 512m
+    environment: { PGHOST: db, PGDATABASE: khti, PGPASSWORD: test-only }
+    networks: [db]
+    depends_on: { db: { condition: service_healthy } }
+
+networks:
+  db: { internal: true }

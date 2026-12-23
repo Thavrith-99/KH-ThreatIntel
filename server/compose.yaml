@@ -1,0 +1,77 @@
+# For this computer only. First run: python server/setup.py
+name: khti-server
+
+x-api: &api
+  image: khti-server
+  build: { context: .., dockerfile: server/Dockerfile, target: run }
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:size=16m,mode=1777"]
+  mem_limit: 256m
+  cpus: 1
+  pids_limit: 128
+  depends_on: { db: { condition: service_healthy } }
+
+services:
+  db:
+    image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    user: postgres
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=16m,mode=1777", "/var/run/postgresql:mode=1777"]
+    mem_limit: 512m
+    pids_limit: 128
+    environment:
+      POSTGRES_DB: khti
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run setup.py first}
+      PUBLIC_DB_PASSWORD: ${PUBLIC_DB_PASSWORD:?run setup.py first}
+      REVIEWER_DB_PASSWORD: ${REVIEWER_DB_PASSWORD:?run setup.py first}
+    volumes:
+      - data:/var/lib/postgresql
+      - ./db/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./db/002_passwords.sh:/docker-entrypoint-initdb.d/002_passwords.sh:ro
+    networks: [db]
+    healthcheck:
+      # The setup phase does not listen on TCP, so this waits until the setup is complete.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "khti"]
+      interval: 2s
+      retries: 30
+
+  public:
+    <<: *api
+    environment: { PGHOST: db, PGDATABASE: khti, PGUSER: khti_public, PGPASSWORD: "${PUBLIC_DB_PASSWORD}" }
+    networks: [db, api]
+
+  reviewer:
+    <<: *api
+    command: ["uvicorn", "khti_server.reviewer:app", "--host", "0.0.0.0", "--port", "8001", "--no-access-log", "--forwarded-allow-ips", "*", "--no-server-header"]
+    environment: { PGHOST: db, PGDATABASE: khti, PGUSER: khti_reviewer, PGPASSWORD: "${REVIEWER_DB_PASSWORD}", KHTI_REVIEWER_TOKEN: "${KHTI_REVIEWER_TOKEN:?run setup.py first}" }
+    networks: [db, api]
+
+  proxy:
+    image: caddy:2@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE] # the program in this image does not start without it
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    environment: { XDG_CONFIG_HOME: /tmp, XDG_DATA_HOME: /tmp }
+    mem_limit: 128m
+    pids_limit: 128
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro"]
+    ports: ["127.0.0.1:8000:8000", "127.0.0.1:8001:8001"]
+    networks: [api, local]
+    depends_on: [public, reviewer]
+
+volumes:
+  data:
+
+networks:
+  # Closed networks: the database and the APIs cannot reach the internet, so they can never
+  # open a link that somebody sent. The proxy cannot reach the database.
+  db: { internal: true }
+  api: { internal: true }
+  local:

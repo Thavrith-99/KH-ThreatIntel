@@ -1,0 +1,6 @@
+fastapi
+psycopg[binary]
+psycopg-pool
+pydantic>=2.6
+pyyaml>=6.0
+uvicorn

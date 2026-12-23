@@ -5,6 +5,7 @@ A defensive project that helps people in Cambodia recognise phishing and malware
 - **Website** (`web/`): check a link or file on a phone. Everything runs in the browser.
 - **Data** (`indicators/`), **rules** (`rules/`) and **reports** (`reports/`)
 - **khti** (`src/khti/`): command line for developers
+- **Server** (`server/`): database and API for scam reports. In development, for local use only
 
 Status: not launched. No indicators or reports are published yet. "Not found" never means something is safe.
 

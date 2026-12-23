@@ -1,6 +1,7 @@
 # Dashboard design (V2)
 
-Status: **design only**. There is no server and no database. The prototype uses made-up data.
+Status: **design**. The prototype uses made-up data. A first database and API are in `server/`, but the
+prototype does not use them yet.
 
 Open it from the project folder:
 

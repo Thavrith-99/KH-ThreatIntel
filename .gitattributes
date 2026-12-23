@@ -1,2 +1,4 @@
 * text=auto eol=lf
 tests/sample-data/indicators/sample-file.txt -text
+
+server/db/*.sh text eol=lf

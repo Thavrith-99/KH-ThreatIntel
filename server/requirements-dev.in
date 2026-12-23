@@ -1,0 +1,6 @@
+-r requirements.in
+httpx
+mypy
+pytest
+ruff
+types-PyYAML

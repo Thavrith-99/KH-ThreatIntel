@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- V2, first step: a database and two APIs for local use, in `server/`. Not online, and not connected to the
+  website or the dashboard
 - First version: website, data format, khti command line, example rules, tests, Docker and CI.
 - Sample data moved to `tests/sample-data`. The public site has no sample entries, reports or draft notice.
   No indicators or reports are published yet

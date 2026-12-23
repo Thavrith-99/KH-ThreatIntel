@@ -1,0 +1,13 @@
+# Passes requests on this computer to the two APIs. Only this part can reach the internet,
+# and it holds no passwords. HTTPS is added before this runs on a real server.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+:8000 {
+	reverse_proxy public:8000
+}
+:8001 {
+	reverse_proxy reviewer:8001
+}

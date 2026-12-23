@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import rules from '../../data/generated/rules.json';
+import indicatorData from '../../data/generated/indicators.json';
+import type { Indicator } from '../../lib/types';
+import { langPaths, type Lang } from '../../i18n';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const km = lang === 'km';
+const indicators = indicatorData as Indicator[];
+const samples = indicators.some((i) => i.origin === 'sample');
+const files = Object.keys(import.meta.glob('/public/downloads/*')).map((f) => f.split('/').pop()!).sort();
+const kind = (f: string) => (f.endsWith('.yar') ? 'YARA' : f.endsWith('.yml') ? 'Sigma' : f.includes('.stix.') ? 'STIX 2.1' : f.endsWith('.csv') ? 'CSV' : 'JSON');
+---
+
+<Base lang={lang} path="/experts/" title={km ? 'សម្រាប់អ្នកជំនាញ' : 'For experts'} intro={km ? 'ច្បាប់រកឃើញ និងទិន្នន័យសម្រាប់ក្រុមសន្តិសុខ។' : 'Detection rules and data for security teams.'}>
+  <section class="panel">
+    <div class="pad">
+      <h2 id="files">{km ? 'ទាញយក' : 'Downloads'}</h2>
+      {samples && <p class="sample">{km ? 'សូចនាករទាំងនេះជាទិន្នន័យគំរូ។ កុំប្រើវាដើម្បីទប់ស្កាត់។' : 'These indicators are sample data. Do not use them for blocking.'}</p>}
+      {indicators.length > 0 && <p class="muted">{km ? 'ឯកសារសូចនាករមានតម្លៃពិតដែលមិនបានបំបែក។' : 'The indicator files hold real values that are not defanged.'}</p>}
+    </div>
+    <div class="table" role="region" aria-labelledby="files" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">{km ? 'ទម្រង់' : 'Format'}</th><th scope="col">{km ? 'ឯកសារ' : 'File'}</th></tr></thead>
+        <tbody>{files.map((f) => <tr><td><span class="tag">{kind(f)}</span></td><td><a href={`/downloads/${f}`} download>{f}</a></td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel pad" id="terms">
+    <h2>{km ? 'លក្ខខណ្ឌប្រើប្រាស់' : 'Terms for the downloads'}</h2>
+    <p>{km ? 'អ្នកអាចប្រើឯកសារទាំងនេះដោយឥតគិតថ្លៃ ដើម្បីការពារស្ថាប័នរបស់អ្នក ឬប្រព័ន្ធដែលអ្នកទទួលបន្ទុកការពារ។ អ្នកអាចកែប្រែវាសម្រាប់គោលបំណងនេះ។' : 'You may use these files free of charge to protect your own organisation, or systems you are paid to protect. You may change them for that use.'}</p>
+    <p>{km ? 'កុំលក់ ឬផ្សាយវាឡើងវិញ ដោយគ្មានការអនុញ្ញាតជាលាយលក្ខណ៍អក្សរ។ សូមរក្សាឈ្មោះអ្នកនិពន្ធ និងប្រភព។ គ្មានការធានាទេ។' : 'Do not sell them or publish them again without written permission. Keep the author and source details. They come with no warranty.'}</p>
+  </section>
+  <section class="panel">
+    <div class="pad"><h2 id="rules">{km ? 'ច្បាប់រកឃើញ' : 'Detection rules'}</h2></div>
+    <div class="table" role="region" aria-labelledby="rules" tabindex="0" lang="en">
+      <table>
+        <thead><tr><th scope="col">Type</th><th scope="col">ATT&CK</th><th scope="col">Description</th><th scope="col">Known false positives</th></tr></thead>
+        <tbody>{rules.map((r) => <tr><td><span class="tag">{r.rule_type === 'yara' ? 'YARA' : 'Sigma'}</span></td><td class="id">{r.attack_id}</td><td>{r.description}</td><td>{r.known_false_positives}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="pad"><h2 id="indicators">{km ? 'សូចនាករ' : 'Indicators'}</h2>{indicators.length === 0 && <p>{km ? 'យើងមិនទាន់បានផ្សាយសូចនាករទេ។ សូចនាករនីមួយៗនឹងបង្ហាញប្រភព និងកម្រិតទំនុកចិត្ត។' : 'We have not published any indicators yet. Each one will show its source and how sure we are.'}</p>}</div>
+    {indicators.length > 0 && <div class="table" role="region" aria-labelledby="indicators" tabindex="0" lang="en">
+      <table>
+        <thead><tr><th scope="col">Type</th><th scope="col">Value</th><th scope="col">Origin</th><th scope="col">Status</th></tr></thead>
+        <tbody>{indicators.map((i) => <tr><td>{i.type}</td><td class="value">{i.defanged}</td><td>{i.origin}</td><td>{i.status}</td></tr>)}</tbody>
+      </table>
+    </div>}
+  </section>
+</Base>

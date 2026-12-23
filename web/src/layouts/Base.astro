@@ -1,0 +1,128 @@
+---
+import '@fontsource-variable/kantumruy-pro';
+import '../styles/site.css';
+import site from '../data/site.json';
+import Icon from '../components/Icon.astro';
+import type { Lang } from '../i18n';
+import type { IconName } from '../lib/icons';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  path: string;
+  intro?: string;
+  /** The landing page draws its own full-width sections. */
+  landing?: boolean;
+  /** The "page not found" page is not part of the menu. */
+  missing?: boolean;
+}
+const { lang, title, path, intro, landing, missing } = Astro.props;
+const km = lang === 'km';
+const prefix = km ? '' : '/en';
+// Address, icon, full name, short name for the phone menu.
+const nav: [string, IconName, string, string][] = km
+  ? [
+      ['/', 'check', 'ពិនិត្យ', 'ពិនិត្យ'],
+      ['/reports/', 'report', 'ការស្រាវជ្រាវ', 'ស្រាវជ្រាវ'],
+      ['/stay-safe/', 'shield', 'ការពារខ្លួន', 'ការពារខ្លួន'],
+      ['/report-scam/', 'phone', 'សុំជំនួយ', 'សុំជំនួយ'],
+      ['/experts/', 'code', 'សម្រាប់អ្នកជំនាញ', 'អ្នកជំនាញ'],
+    ]
+  : [
+      ['/', 'check', 'Check', 'Check'],
+      ['/reports/', 'report', 'Research', 'Research'],
+      ['/stay-safe/', 'shield', 'Stay safe', 'Stay safe'],
+      ['/report-scam/', 'phone', 'Get help', 'Get help'],
+      ['/experts/', 'code', 'For experts', 'Experts'],
+    ];
+const sourceUrl = (site.sourceUrl as string | null)?.replace(/\/$/, '');
+const description =
+  intro ??
+  (km
+    ? 'ពិនិត្យតំណ សារ ឯកសារ និងកម្មវិធី មុនពេលអ្នកបើកវា។ ដំណើរការលើឧបករណ៍របស់អ្នក។'
+    : 'Check links, messages, files and apps for signs of scams before you open them. It runs on your device.');
+const notices = [
+  km && !site.khmerReviewed && 'អត្ថបទខ្មែរមិនទាន់បានពិនិត្យ។',
+].filter(Boolean);
+const active = (href: string) => !missing && (href === '/' ? path === '/' : path.startsWith(href));
+const csp =
+  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    {!site.launched && <meta name="robots" content="noindex" />}
+    <meta name="description" content={description} />
+    <meta property="og:site_name" content="KH-ThreatIntel" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={km ? 'km_KH' : 'en_US'} />
+    {site.siteUrl && <meta property="og:url" content={new URL(prefix + path, site.siteUrl).href} />}
+    {site.siteUrl && <meta property="og:image" content={new URL('/share.png', site.siteUrl).href} />}
+    <meta name="theme-color" content="#d3e7fb" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title} - KH-ThreatIntel</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">{km ? 'រំលងទៅមាតិកា' : 'Skip to content'}</a>
+    <header>
+      {notices.length > 0 && <p class="draft"><span class="wrap">{notices.join(' ')}</span></p>}
+      <div class="wrap bar">
+        <a class="brand" href={`${prefix}/`}><img src="/logo.svg" alt="" width="36" height="36" /><span><b>KH</b>-ThreatIntel</span></a>
+        <nav aria-label={km ? 'ម៉ឺនុយមេ' : 'Main menu'}>
+          {nav.map(([href, icon, full, short]) => (
+            <a href={prefix + href} aria-current={active(href) ? 'page' : undefined}>
+              <Icon name={icon} /><span class="full">{full}</span><span class="short">{short}</span>
+            </a>
+          ))}
+        </nav>
+        <div class="lang" role="group" aria-label={km ? 'ភាសា' : 'Language'}>
+          <Icon name="globe" />
+          {(['km', 'en'] as const).map((l) => (
+            <a
+              href={l === 'en' ? `/en${path}` : path}
+              lang={l}
+              hreflang={l}
+              aria-current={l === lang ? 'true' : undefined}
+            >{l === 'en' ? 'English' : 'ខ្មែរ'}</a>
+          ))}
+        </div>
+      </div>
+    </header>
+    {landing ? (
+      <main id="main"><slot /></main>
+    ) : (
+      <main id="main">
+        <div class="page-head">
+          <div class="wrap">
+            <h1>{title}</h1>
+            {intro && <p>{intro}</p>}
+          </div>
+        </div>
+        <div class="wrap content"><slot /></div>
+      </main>
+    )}
+    <footer>
+      <div class="wrap">
+        <p><strong>KH-ThreatIntel</strong><br />{km ? 'គម្រោងឯករាជ្យ។ មិនមែនជាធនាគារ ឬសេវារដ្ឋាភិបាលទេ។' : 'An independent project. Not a bank or government service.'}</p>
+        <div class="links">
+          <a href={`${prefix}/about/`}>{km ? 'អំពីយើង' : 'About'}</a>
+          <a href={`${prefix}/privacy/`}>{km ? 'ឯកជនភាព' : 'Privacy'}</a>
+          <a href={`${prefix}/about/#correction`}>{km ? 'ស្នើសុំកែតម្រូវ' : 'Ask for a correction'}</a>
+          {sourceUrl && <a href={sourceUrl} rel="noopener noreferrer">GitHub</a>}
+        </div>
+      </div>
+      <div class="wrap legal">
+        <small>
+          © {new Date().getFullYear()} KH-ThreatIntel{km ? '។ រក្សាសិទ្ធិគ្រប់យ៉ាង។' : '. All rights reserved.'}
+        </small>
+      </div>
+    </footer>
+  </body>
+</html>

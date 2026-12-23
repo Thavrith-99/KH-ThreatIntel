@@ -1,0 +1,32 @@
+# Changelog
+
+## Unreleased
+
+- First version: website, data format, khti command line, example rules, tests, Docker and CI.
+- Sample data moved to `tests/sample-data`. The public site has no sample entries, reports or draft notice.
+  No indicators or reports are published yet
+- The website looks inside Android apps (APK) and ZIP files, on the user's device.
+- New design: light blue pages, a pink highlighter that marks what is wrong, a chat-bubble K logo and a
+  full landing page. On computers a result uses the full width
+- Clickable prototype and design document for the V2 dashboard, in `design/`. Not part of the website
+- Licence changed from MIT to all rights reserved, before anything was published. The rules and
+  indicators have their own terms
+- Third QA round: job, investment and vote scams are found in Khmer and English. One weak sign gives
+  a softer "Be careful". HTML and SVG files, damaged ZIP files and all sites on record are explained.
+  Added the police report form and a 404 page. Every QA example is now a permanent test
+- `npm run accuracy` measures the message check on a private table of real messages
+- Second QA round: dangerous apps get a "High risk" result, bank names in Telegram links are found, and
+  empty input, empty files and files that are not pictures are explained. The layout was tested on
+  phone, foldable, sideways and tablet sizes, and the Check button is visible on first load
+- QA fixes: copied names are found with hyphens, dots and in every part of the host name. Official
+  bank addresses get their own result. Messages with no link are checked for scam signs in Khmer and
+  English. Old results disappear when the text changes. Advice comes first, and results are shorter
+- "Reports" is now "Research", and "Report a scam" is now "Get help"
+- Check a whole message, a file name or a QR code. Copy a result to share it.
+- Landing page, and our own navy design and K-shield logo, with the Kantumruy Pro font (SIL Open Font License 1.1) served from our own site.
+
+### Fixed during testing
+
+- `khti scan` reserved 100 MB of memory for every file, even small ones.
+- The draft notice was outside the page landmarks, which is a problem for screen readers.
+- Containers kept `pip` and `npm`, which bundle packages with known holes.

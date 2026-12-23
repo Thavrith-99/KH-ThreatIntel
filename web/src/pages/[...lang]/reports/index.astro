@@ -1,0 +1,33 @@
+---
+import Base from '../../../layouts/Base.astro';
+import reportData from '../../../data/generated/reports.json';
+import type { Report } from '../../../lib/types';
+import Icon from '../../../components/Icon.astro';
+import { langPaths, type Lang } from '../../../i18n';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const km = lang === 'km';
+const reports = reportData as Report[];
+---
+
+<Base lang={lang} path="/reports/" title={km ? 'ការស្រាវជ្រាវ' : 'Research'} intro={km ? 'របាយការណ៍អំពីការគំរាមកំហែងនៅកម្ពុជា។' : 'Our reports on threats in Cambodia.'}>
+  {reports.length === 0 && (
+    <section class="panel pad">
+      <h2>{km ? 'មិនទាន់មានរបាយការណ៍ទេ' : 'No reports yet'}</h2>
+      <p>{km ? 'យើងនឹងផ្សាយរបាយការណ៍ បន្ទាប់ពីបានពិនិត្យភស្តុតាង។ ឥឡូវនេះ អ្នកអាចពិនិត្យតំណ សារ ឬឯកសារ។' : 'We publish a report only after we have checked the evidence. For now, you can check a link, message or file.'}</p>
+      <p><a class="button" href={km ? '/' : '/en/'}>{km ? 'ទៅទំព័រពិនិត្យ' : 'Go to the Check page'}</a></p>
+    </section>
+  )}
+  {reports.length > 0 && <ul class="panel rows">
+    {reports.map((r) => (
+      <li>
+        <Icon name="report" />
+        <div>
+          <h2><a href={`${km ? '' : '/en'}/reports/${r.id}/`}>{km ? r.title_km : r.title}</a></h2>
+          <p>{km ? r.summary_km : r.summary}</p>
+          <p><span class="tag">{r.id}</span> {r.date}</p>
+        </div>
+      </li>
+    ))}
+  </ul>}
+</Base>

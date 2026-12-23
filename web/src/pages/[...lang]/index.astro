@@ -1,0 +1,212 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import indicatorData from '../../data/generated/indicators.json';
+import reportData from '../../data/generated/reports.json';
+import rules from '../../data/generated/rules.json';
+import site from '../../data/site.json';
+import { checkStrings, langPaths, type Lang } from '../../i18n';
+import type { IconName } from '../../lib/icons';
+import type { Indicator, Report } from '../../lib/types';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const km = lang === 'km';
+const prefix = km ? '' : '/en';
+const checks: [string, string][] = km
+  ? [
+      ['តំណ', 'ឈ្មោះដែលក្លែងជាធនាគារ ឬគេហទំព័រល្បី និងអាសយដ្ឋានពិតដែលត្រូវបានលាក់។'],
+      ['សារ', 'ការសុំប្រាក់ ការសុំលេខកូដ ការងារក្លែងក្លាយ និងរង្វាន់ក្លែងក្លាយ។'],
+      ['ឯកសារ', 'កម្មវិធីដែលធ្វើពុតជាឯកសារ ឬលាក់ខ្លួននៅក្នុង ZIP។'],
+      ['កម្មវិធី APK', 'ការសុំអានសារ SMS បញ្ជាអេក្រង់ ឬដំឡើងកម្មវិធីផ្សេងទៀត។'],
+      ['កូដ QR', 'កន្លែងដែលកូដនាំទៅ និងឈ្មោះអ្នកទទួលប្រាក់។'],
+    ]
+  : [
+      ['Links', 'Names that copy a bank or a well-known website, and real addresses that are hidden.'],
+      ['Messages', 'Requests for money or codes, fake jobs and fake prizes.'],
+      ['Files', 'Programs that pretend to be documents, or hide inside a ZIP.'],
+      ['APK apps', 'Asking to read your SMS, control your screen or install other apps.'],
+      ['QR codes', 'Where the code goes, and the name of the person who gets the money.'],
+    ];
+const answers: [string, IconName, string, string][] = km
+  ? [
+      ['red', 'danger', checkStrings.km.levels.red.title, 'វាមានក្នុងបញ្ជីគំរាមកំហែងរបស់យើង ដែលយើងកំពុងបង្កើត។ កុំបើកវា។'],
+      ['yellow', 'warning', checkStrings.km.levels.yellow.title, 'យើងរកឃើញសញ្ញានៃការបោកប្រាស់ ហើយប្រាប់អ្នកពីមូលហេតុ។'],
+      ['grey', 'unknown', checkStrings.km.levels.grey.title, 'សូមសួរអ្នកផ្ញើតាមវិធីផ្សេង ដូចជាទូរស័ព្ទ មុនពេលអ្នកបើកវា។'],
+    ]
+  : [
+      ['red', 'danger', checkStrings.en.levels.red.title, 'It is on our threat list, which we are still building. Do not open it.'],
+      ['yellow', 'warning', checkStrings.en.levels.yellow.title, 'We found signs of a scam, and we tell you which ones.'],
+      ['grey', 'unknown', checkStrings.en.levels.grey.title, 'Ask the sender another way, such as a phone call, before you open it.'],
+    ];
+const sceneText = km
+  ? 'សួស្តី! នេះជាតារាងប្រាក់ខែថ្មី។ សូមបើកថ្ងៃនេះ។ Salary Schedule.pdf.exe'
+  : 'Hi! Here is the new salary list. Please open it today. Salary Schedule.pdf.exe';
+const examples = km
+  ? [
+      ['តំណធនាគារក្លែងក្លាយ', 'https://ababank.com@login.example/verify'],
+      ['ឈ្មោះឯកសារ', 'Salary Schedule.pdf.exe'],
+      ['សារ', 'សួស្តី! សូមទាញយកតារាងប្រាក់ខែថ្មី៖ https://files.salary-schedule.example/Salary_Schedule.exe ឬចូល ababank-kh.example/login ថ្ងៃនេះ។'],
+      ['សុំប្រាក់', 'ម៉ាក់ កូនបាត់ទូរស័ព្ទ។ នេះជាលេខថ្មីរបស់កូន។ សូមផ្ញើលុយ 200 ដុល្លារមកកូនជាបន្ទាន់។'],
+    ]
+  : [
+      ['Fake bank link', 'https://ababank.com@login.example/verify'],
+      ['File name', 'Salary Schedule.pdf.exe'],
+      ['Message', 'Hi! Download the new salary list: https://files.salary-schedule.example/Salary_Schedule.exe or log in at ababank-kh.example/login today.'],
+      ['Asks for money', 'Mom, I lost my phone. This is my new number. Send me 200 dollars, it is urgent.'],
+    ];
+const real = (indicatorData as Indicator[]).filter((i) => i.origin !== 'sample').length;
+const latest = (reportData as Report[]).filter((r) => r.origin !== 'sample').slice(0, 3);
+---
+
+<Base lang={lang} path="/" landing title={km ? 'ពិនិត្យមុនពេលបើក' : 'Check it before you open it'}>
+  <section class="hero">
+    <div class="wrap">
+      <div class="intro">
+        <h1>{km ? 'ពិនិត្យមុនពេលបើក' : 'Check it before you open it'}</h1>
+        <p class="lead">
+          {km
+            ? 'ស្វែងរកសញ្ញាបោកប្រាស់ក្នុងតំណ សារ ឯកសារ និងកម្មវិធី។'
+            : 'Find signs of scams in links, messages, files and apps.'}
+        </p>
+      </div>
+      <div class="tool">
+        <noscript><p class="panel pad">{km ? 'ការពិនិត្យត្រូវការ JavaScript។ សូមបើកវា។' : 'The check needs JavaScript. Please turn it on.'}</p></noscript>
+        <div id="controls" class="panel" hidden>
+          <div class="tabs" role="tablist" aria-label={km ? 'អ្វីដែលត្រូវពិនិត្យ' : 'What to check'}>
+            <button type="button" role="tab" id="tab-link" aria-controls="panel-link" aria-selected="true"><Icon name="link" /><span>{km ? 'តំណ ឬសារ' : 'Link or message'}</span></button>
+            <button type="button" role="tab" id="tab-file" aria-controls="panel-file" aria-selected="false" tabindex="-1"><Icon name="file" /><span>{km ? 'ឯកសារ ឬកម្មវិធី' : 'File or app'}</span></button>
+            <button type="button" role="tab" id="tab-qr" aria-controls="panel-qr" aria-selected="false" tabindex="-1"><Icon name="qr" /><span>{km ? 'កូដ QR' : 'QR code'}</span></button>
+          </div>
+          <div id="panel-link" class="pad" role="tabpanel" aria-labelledby="tab-link">
+            <form id="link-form" autocomplete="off">
+              <div class="label-row">
+                <label for="link">{km ? <Fragment><span class="keep">បិទភ្ជាប់តំណ</span> <span class="keep">ឬសារ</span></Fragment> : 'Paste a link or message'}</label>
+                <button type="button" id="paste" class="small"><Icon name="paste" />{km ? 'បិទភ្ជាប់' : 'Paste'}</button>
+              </div>
+              <textarea id="link" rows="2" autocapitalize="none" spellcheck="false" maxlength="10000" aria-describedby="link-error" placeholder={km ? 'កញ្ចប់របស់អ្នកមកដល់ហើយ។ សូមបង់ថ្លៃ post-pay.example' : 'Your parcel is here. Pay at post-pay.example'}></textarea>
+              <p id="link-error" class="error" hidden><Icon name="warning" /><span>{checkStrings[lang].badInput}</span></p>
+              <button class="button" type="submit">{km ? 'ពិនិត្យឥឡូវនេះ' : 'Check now'}</button>
+            </form>
+            <div class="examples" role="group" aria-labelledby="try">
+              <span id="try">{km ? 'សាកល្បងឧទាហរណ៍៖' : 'Try an example:'}</span>
+              {examples.map(([name, text]) => <button type="button" class="small" data-example={text}>{name}</button>)}
+            </div>
+          </div>
+          <div id="panel-file" class="pad" role="tabpanel" aria-labelledby="tab-file" hidden>
+            <div class="drop" id="drop">
+              <input id="file" class="picker" type="file" />
+              <label for="file" class="button"><Icon name="upload" />{km ? 'ជ្រើសរើសឯកសារ' : 'Choose a file'}</label>
+              <p>{km ? 'កុំបើកឯកសារនោះ។ គ្រាន់តែជ្រើសរើសវា។ ប្រើបានជាមួយ APK, ZIP, PDF និង EXE។' : 'Do not open the file. Only choose it here. Works with APK, ZIP, PDF, EXE and more.'}</p>
+            </div>
+          </div>
+          <div id="panel-qr" class="pad" role="tabpanel" aria-labelledby="tab-qr" hidden>
+            <div class="drop" id="qr-drop">
+              <input id="qr" class="picker" type="file" accept="image/*" />
+              <label for="qr" class="button"><Icon name="qr" />{km ? 'ជ្រើសរើសរូបភាព QR' : 'Choose a QR picture'}</label>
+              <p>{km ? 'ប្រើរូបថត ឬរូបថតអេក្រង់។ យើងបង្ហាញថាកូដនាំទៅណា មុនពេលអ្នកស្កេនវា។' : 'Use a photo or screenshot. See where the code goes before you scan it.'}</p>
+            </div>
+          </div>
+          <p class="private"><Icon name="lock" /><span>{km ? 'ពិនិត្យលើឧបករណ៍របស់អ្នក។ យើងមិនផ្ញើ មិនបើក និងមិនរក្សាទុកវាទេ។' : 'Checked on your device. We never send, open or save it.'}</span></p>
+        </div>
+      </div>
+      <div id="result" tabindex="-1" aria-live="polite"></div>
+      <figure class="scene">
+        <figcaption>{km ? 'ឧទាហរណ៍ដែលយើងបង្កើត' : 'An example we made'}</figcaption>
+        <div class="bubble">
+          <b>{km ? 'ដារ៉ា ផ្នែកគណនេយ្យ' : 'Dara, Accounts'}</b>
+          <p>{km ? 'សួស្តី! នេះជាតារាងប្រាក់ខែថ្មី។ ' : 'Hi! Here is the new salary list. '}<mark>{km ? 'សូមបើកថ្ងៃនេះ។' : 'Please open it today.'}</mark></p>
+        </div>
+        <p class="sign">{km ? 'ធ្វើឱ្យអ្នកប្រញាប់' : 'It hurries you'}</p>
+        <div class="bubble attachment">
+          <Icon name="file" />
+          <span lang="en">Salary Schedule.pdf<mark>.exe</mark></span>
+        </div>
+        <p class="sign">{km ? 'វាជាកម្មវិធី មិនមែន PDF ទេ' : 'It is a program, not a PDF'}</p>
+        <button type="button" class="button secondary" data-example={sceneText}>{km ? 'ពិនិត្យឧទាហរណ៍នេះ' : 'Check this example'}</button>
+      </figure>
+    </div>
+  </section>
+
+  <section class="name">
+    <div class="wrap">
+      <h2>{km ? 'ការពិតនៅខាងចុងឈ្មោះ' : 'The truth is at the end of the name'}</h2>
+      <dl>
+        <div><dt lang="en">Salary Schedule</dt><dd>{km ? 'ឈ្មោះដែលធ្វើឱ្យអ្នកចង់បើក' : 'A name that makes you want to open it'}</dd></div>
+        <div><dt lang="en">.pdf</dt><dd>{km ? 'កន្ទុយក្លែងក្លាយ' : 'A false ending'}</dd></div>
+        <div class="bad"><dt lang="en">.exe</dt><dd>{km ? 'កន្ទុយពិត៖ កម្មវិធី' : 'The real ending: a program'}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap split">
+      <h2>{km ? 'អ្វីដែលអ្នកអាចពិនិត្យ' : 'What you can check'}</h2>
+      <dl class="checks">{checks.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  <section class="band sky">
+    <div class="wrap split">
+      <div>
+        <h2>{km ? 'អត្ថន័យនៃចម្លើយ' : 'What the answers mean'}</h2>
+        <p>{km ? 'យើងប្រាប់មូលហេតុ និងអ្វីដែលត្រូវធ្វើបន្ទាប់ជានិច្ច។ យើងមិនដែលនិយាយថា "មានសុវត្ថិភាព" ទេ ព្រោះគ្មានឧបករណ៍ណាអាចបញ្ជាក់បានទេ។' : 'You always get the reason and what to do next. We never say "safe", because no tool can prove it.'}</p>
+      </div>
+      <ul class="answers">
+        {answers.map(([level, icon, title, text]) => <li class={level}><p class="verdict"><Icon name={icon} /><b>{title}</b></p><p>{text}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap privacy">
+      <h2>{km ? 'អ្វីដែលអ្នកពិនិត្យ នៅតែលើឧបករណ៍របស់អ្នក។' : 'What you check stays on your device.'}</h2>
+      <div>
+        <p>{km ? 'ការពិនិត្យដំណើរការក្នុងកម្មវិធីរុករករបស់អ្នក។ យើងមិនទទួលតំណ សារ ឬឯកសាររបស់អ្នកទេ។ មិនត្រូវការគណនី ហើយប្រើប្រាស់ដោយឥតគិតថ្លៃ។' : 'The check runs in your browser. Your links, messages and files never reach us. There is no account, and it is free to use.'}</p>
+        <p><a href={`${prefix}/privacy/`}>{km ? 'អានអំពីឯកជនភាព' : 'Read about privacy'}</a>{site.sourceUrl && <a href={site.sourceUrl} rel="noopener noreferrer">{km ? 'មើលកូដដោយខ្លួនឯង' : 'Read the code yourself'}</a>}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band late">
+    <div class="wrap">
+      <div>
+        <h2>{km ? 'បានបើកវា ឬផ្ញើប្រាក់រួចហើយ?' : 'Already opened it, or sent money?'}</h2>
+        <p>{km ? 'ផ្តាច់អ៊ីនធឺណិត រួចទូរស័ព្ទទៅធនាគាររបស់អ្នក។' : 'Disconnect from the internet, then call your bank.'}</p>
+      </div>
+      <a class="button" href={`${prefix}/report-scam/`}>{km ? 'សុំជំនួយឥឡូវនេះ' : 'Get help now'}</a>
+    </div>
+  </section>
+
+  {latest.length > 0 && <section class="band">
+    <div class="wrap">
+      <div class="band-head">
+        <div>
+          <h2>{km ? 'ការស្រាវជ្រាវថ្មីៗ' : 'Latest research'}</h2>
+          <p>{km ? 'ការគំរាមកំហែងដែលកំណត់គោលដៅលើប្រជាជននៅកម្ពុជា។' : 'Threats aimed at people in Cambodia.'}</p>
+        </div>
+        <a class="button secondary" href={`${prefix}/reports/`}>{km ? 'មើលការស្រាវជ្រាវទាំងអស់' : 'See all research'}</a>
+      </div>
+      <ul class="panel rows">
+        {latest.map((r) => (
+          <li><Icon name="report" /><div><h3><a href={`${prefix}/reports/${r.id}/`}>{km ? r.title_km : r.title}</a></h3><p>{km ? r.summary_km : r.summary}</p></div></li>
+        ))}
+      </ul>
+    </div>
+  </section>}
+
+  <section class="band">
+    <div class="wrap split">
+      <div>
+        <h2>{km ? 'សម្រាប់ក្រុមសន្តិសុខ' : 'For security teams'}</h2>
+        <p>{km
+          ? `ច្បាប់ YARA និង Sigma សម្រាប់ទាញយក។ ${real ? `សូចនាករ ${real} ជា CSV, JSON និង STIX 2.1។` : 'យើងមិនទាន់បានផ្សាយសូចនាករទេ។'}`
+          : `YARA and Sigma rules to download. ${real ? `${real} indicators as CSV, JSON and STIX 2.1.` : 'We have not published any indicators yet.'}`}</p>
+        <p><a class="button secondary" href={`${prefix}/experts/`}>{km ? 'មើលច្បាប់ និងទិន្នន័យ' : 'See rules and data'}</a></p>
+      </div>
+      <ul class="rules" lang="en">
+        {rules.map((r) => <li><b>{r.attack_id}</b><span>{r.description}</span><span>{r.rule_type === 'yara' ? 'YARA' : 'Sigma'}</span></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+<script src="../../scripts/check-page.ts"></script>

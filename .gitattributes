@@ -1,0 +1,2 @@
+* text=auto eol=lf
+tests/sample-data/indicators/sample-file.txt -text

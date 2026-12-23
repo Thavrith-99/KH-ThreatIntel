@@ -1,0 +1,25 @@
+title: Program Started From the Telegram Desktop Download Folder
+id: 0f3f4a0a-3c55-4f0e-8a1e-6a2d8a5b9c34
+status: experimental
+description: Detects a program started from the default Telegram Desktop download folder
+references:
+  - https://attack.mitre.org/techniques/T1204/002/
+author: KH-ThreatIntel
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1204.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|contains: '\Downloads\Telegram Desktop\'
+    Image|endswith:
+      - '.exe'
+      - '.scr'
+      - '.com'
+  condition: selection
+falsepositives:
+  - Staff who receive real installers through Telegram
+level: medium

@@ -1,0 +1,20 @@
+name: khti
+
+x-locked: &locked
+  network_mode: none
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:size=256m,mode=1777"]
+  environment: { HOME: /tmp }
+  mem_limit: 1g
+  cpus: 2
+  pids_limit: 256
+
+services:
+  tools:
+    <<: *locked
+    build: { context: ., target: tools }
+  web:
+    <<: *locked
+    build: { context: ., target: web }

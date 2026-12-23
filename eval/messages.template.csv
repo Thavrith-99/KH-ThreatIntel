@@ -1,0 +1,5 @@
+id,label,language,source,text
+sample-1,scam,en,SAMPLE,"Mom, I lost my phone. Send me 200 dollars today."
+sample-2,normal,en,SAMPLE,"Your OTP is 000000. Do not share this code with anyone."
+sample-3,scam,km,SAMPLE,"សូមប្រាប់លេខកូដ OTP មកខ្ញុំ"
+sample-4,normal,km,SAMPLE,"សួស្តី ជួបគ្នាថ្ងៃស្អែក"

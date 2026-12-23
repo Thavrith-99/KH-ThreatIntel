@@ -1,0 +1,15 @@
+# Keep in step with pyproject.toml. The lock command is at the top of requirements-dev.txt.
+pydantic>=2.6
+pyyaml>=6.0
+stix2>=3.0
+typer>=0.12
+yara-python>=4.5
+bandit
+mypy
+pip-audit
+pytest
+pytest-cov
+ruff
+setuptools
+types-PyYAML
+wheel

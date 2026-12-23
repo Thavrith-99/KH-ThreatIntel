@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { langPaths, type Lang } from '../../i18n';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const km = lang === 'km';
+const items = km
+  ? ['តំណ និងឯកសារត្រូវបានពិនិត្យក្នុងកម្មវិធីរុករករបស់អ្នក។ វាមិនចាកចេញពីឧបករណ៍របស់អ្នកទេ។', 'យើងមិនប្រើខូគី ការតាមដាន ឬការផ្សាយពាណិជ្ជកម្មទេ។', 'យើងមិនសុំឈ្មោះ លេខទូរស័ព្ទ ឬគណនីទេ។', 'ដូចគេហទំព័រទាំងអស់ ក្រុមហ៊ុនបង្ហោះអាចឃើញអាសយដ្ឋាន IP និងទំព័រដែលអ្នកបើក ប៉ុន្តែមិនឃើញអ្វីដែលអ្នកពិនិត្យទេ។']
+  : ['Links and files are checked inside your browser. They do not leave your device.', 'We use no cookies, trackers or adverts.', 'We do not ask for a name, phone number or account.', 'As with any website, the hosting company can see your IP address and the pages you open, but not what you check.'];
+---
+
+<Base lang={lang} path="/privacy/" title={km ? 'ឯកជនភាព' : 'Privacy'}>
+  <ul class="panel rows">{items.map((i) => <li><Icon name="lock" /><p>{i}</p></li>)}</ul>
+</Base>

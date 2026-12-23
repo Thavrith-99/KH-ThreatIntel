@@ -1,0 +1,31 @@
+title: Program Started With a Document Double Extension
+id: 6d0b2c52-6c1e-4b0e-9d5c-0a4f3c1f7b21
+status: experimental
+description: Detects a Windows program whose name pretends to be a document, such as Salary.pdf.exe
+references:
+  - https://attack.mitre.org/techniques/T1036/007/
+author: KH-ThreatIntel
+date: 2026-12-23
+tags:
+  - attack.defense-evasion
+  - attack.t1036.007
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '.pdf.exe'
+      - '.doc.exe'
+      - '.docx.exe'
+      - '.xls.exe'
+      - '.xlsx.exe'
+      - '.jpg.exe'
+      - '.png.exe'
+      - '.pdf.scr'
+      - '.docx.scr'
+      - '.xlsx.scr'
+  condition: selection
+falsepositives:
+  - Badly named internal tools
+level: high

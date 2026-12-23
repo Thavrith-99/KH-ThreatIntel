@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import type { IconName } from '../../lib/icons';
+import { langPaths, type Lang } from '../../i18n';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const km = lang === 'km';
+const tips = km
+  ? [
+      ['មើលកន្ទុយឈ្មោះឯកសារ', 'ឯកសារប្រាក់ខែពិតមិនបញ្ចប់ដោយ .exe, .scr ឬ .apk ទេ។ "Salary.pdf.exe" ជាកម្មវិធី មិនមែនជា PDF ទេ។'],
+      ['មិត្តភក្តិក៏អាចត្រូវគេលួចគណនីដែរ', 'សារពីអ្នកដែលអ្នកស្គាល់អាចមកពីចោរ។ ទូរស័ព្ទសួរពួកគេមុនពេលបើកឯកសារ។'],
+      ['កុំចែករំលែកលេខកូដ', 'កុំប្រាប់លេខកូដចូល Telegram ឬលេខកូដធនាគារទៅនរណាម្នាក់។'],
+      ['បើកការផ្ទៀងផ្ទាត់ពីរជំហាន', 'ក្នុង Telegram សូមចូល Settings > Privacy and Security > Two-Step Verification។'],
+    ]
+  : [
+      ['Look at the end of the file name', 'A real salary file does not end in .exe, .scr or .apk. "Salary.pdf.exe" is a program, not a PDF.'],
+      ['Friends can be hacked too', 'A message from someone you know may come from a thief. Call them before you open a file.'],
+      ['Never share codes', 'Do not give a Telegram login code or bank code to anyone.'],
+      ['Turn on Two-Step Verification', 'In Telegram, go to Settings > Privacy and Security > Two-Step Verification.'],
+    ];
+const iconNames: IconName[] = ['file', 'user', 'lock', 'key'];
+const urgent = km
+  ? ['ផ្តាច់អ៊ីនធឺណិត។', 'ទូរស័ព្ទទៅធនាគាររបស់អ្នក។', 'ប្តូរពាក្យសម្ងាត់ពីឧបករណ៍ផ្សេង។', 'នៅកន្លែងធ្វើការ សូមប្រាប់ក្រុម IT។']
+  : ['Disconnect from the internet.', 'Call your bank.', 'Change your passwords from another device.', 'At work, tell your IT team.'];
+---
+
+<Base lang={lang} path="/stay-safe/" title={km ? 'ការពារខ្លួន' : 'Stay safe'} intro={km ? 'ទម្លាប់បួនយ៉ាងដែលជួយអ្នកចៀសវាងការបោកប្រាស់ និងមេរោគ។' : 'Four habits that help you avoid scams and malware.'}>
+  <div class="columns">
+    <ul class="panel rows">
+      {tips.map(([h, p], i) => <li><Icon name={iconNames[i]!} /><div><h2>{h}</h2><p>{p}</p></div></li>)}
+    </ul>
+    <section class="panel pad urgent">
+      <h2>{km ? 'បើអ្នកបានបើកឯកសារសង្ស័យ' : 'If you already opened a bad file'}</h2>
+      <ol>{urgent.map((u) => <li>{u}</li>)}</ol>
+    </section>
+  </div>
+</Base>

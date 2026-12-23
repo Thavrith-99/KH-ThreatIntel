@@ -1,0 +1,14 @@
+[
+  { "names": ["ababank"], "words": ["aba"], "label": "ABA Bank", "domains": ["ababank.com"], "ignore": ["aba.com", "aba.org", "abacus", "abandon", "abaya", "ababa", "abalone", "abate"] },
+  { "names": ["acledabank", "acleda"], "label": "ACLEDA Bank", "domains": ["acledabank.com.kh"] },
+  { "names": ["wingbank"], "label": "Wing Bank", "domains": ["wingbank.com.kh"] },
+  { "names": ["canadiabank"], "words": ["canadia"], "label": "Canadia Bank", "domains": ["canadiabank.com.kh"], "ignore": ["canadianbank", "canadian"] },
+  { "names": ["camcert"], "label": "CamCERT", "domains": ["camcert.gov.kh"] },
+  { "names": ["telegram"], "label": "Telegram", "anyone": true, "domains": ["telegram.org", "telegram.me"], "notOfficial": ["telegram.me"] },
+  { "names": ["facebook"], "label": "Facebook", "anyone": true, "domains": ["facebook.com"] },
+  {
+    "names": ["google"], "label": "Google", "anyone": true,
+    "domains": ["google.com", "google.com.kh", "googleapis.com", "googleusercontent.com"],
+    "notOfficial": ["googleapis.com", "googleusercontent.com"]
+  }
+]

@@ -1,0 +1,4 @@
+type,value,first_seen,last_seen,source,confidence,report_id,status,origin
+domain,salary-schedule.example,2026-01-10,2026-01-10,SAMPLE DATA - reserved name - not a real threat,low,SAMPLE-0001,active,sample
+url,https://files.salary-schedule.example/Salary_Schedule.exe,2026-01-10,2026-01-10,SAMPLE DATA - reserved name - not a real threat,low,SAMPLE-0001,active,sample
+sha256,7b60fb39a41b779ffcdc0b00d560c37e76a1c7fe0cf85e6af758f655b4acfc9d,2026-01-10,2026-01-10,SAMPLE DATA - hash of tests/sample-data/indicators/sample-file.txt - harmless,low,SAMPLE-0001,active,sample

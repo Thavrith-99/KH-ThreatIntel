@@ -1,0 +1,15 @@
+<!-- Example only. Needs Sysmon event 1 collected by Wazuh. Test with wazuh-logtest first. -->
+<group name="khti,windows,sysmon,">
+  <rule id="100500" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\.(pdf|docx?|xlsx?|jpg|png)\.(exe|scr)$</field>
+    <description>KHTI: program started with a document double extension</description>
+    <mitre><id>T1036.007</id></mitre>
+  </rule>
+  <rule id="100501" level="8">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\Downloads\\Telegram Desktop\\.*\.(exe|scr|com)$</field>
+    <description>KHTI: program started from the Telegram Desktop download folder</description>
+    <mitre><id>T1204.002</id></mitre>
+  </rule>
+</group>

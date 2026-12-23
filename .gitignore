@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+dist/
+build/
+
+# Node / Astro
+web/node_modules/
+web/dist/
+web/.astro/
+*.log
+npm-debug.log*
+
+# Generated website data (export target, not source of truth)
+web/src/data/generated/
+web/.samples/
+
+# Local evidence / malware analysis (never commit samples)
+eval/samples/
+# Real messages may hold personal data
+eval/private/
+eval/*.csv
+!eval/messages.template.csv
+**/*.vir
+**/*.sample
+.analysis-vm/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.local
+
+# Local tool state
+.remember/
+web/public/downloads/
+web/test-results/
+web/playwright-report/

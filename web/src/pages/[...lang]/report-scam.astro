@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { langPaths, type Lang } from '../../i18n';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const km = lang === 'km';
+---
+
+<Base lang={lang} path="/report-scam/" title={km ? 'សុំជំនួយ' : 'Get help'} intro={km ? 'អ្វីដែលត្រូវធ្វើ បើអ្នកជួបការបោកប្រាស់។' : 'What to do if a scam reached you.'}>
+  <div class="columns">
+    <section class="panel pad urgent first">
+      <h2>{km ? 'បាត់បង់ប្រាក់?' : 'Lost money?'}</h2>
+      <p>{km ? 'ទូរស័ព្ទទៅធនាគាររបស់អ្នកភ្លាម។ ប្រើលេខនៅលើកាត ឬក្នុងកម្មវិធីធនាគារ មិនមែនលេខក្នុងសារទេ។' : 'Call your bank now. Use the number on your card or in the bank app, not a number from a message.'}</p>
+    </section>
+    <ul class="panel rows">
+      <li><Icon name="shield" /><div><h2>{km ? 'រាយការណ៍ទៅនគរបាល' : 'Report it to the police'}</h2><p>{km ? 'ទម្រង់រាយការណ៍ការបោកប្រាស់ 24/7 របស់នគរបាល។ វាសុំឈ្មោះ លេខទូរស័ព្ទ ភស្តុតាង និងរូបថតអ្នកកាន់អត្តសញ្ញាណប័ណ្ណ។ សូមពិនិត្យថាអាសយដ្ឋានបញ្ចប់ដោយ police.gov.kh មុនពេលបំពេញ។' : 'The 24/7 police form for scams. It asks for your name, phone number, evidence and a photo of you holding your ID card. Check that the address ends in police.gov.kh before you fill it in.'}</p><a href="https://hotline.police.gov.kh/" rel="noopener noreferrer">hotline.police.gov.kh</a><p>{km ? 'បានពិនិត្យតំណនៅថ្ងៃទី 2026-12-23' : 'Link checked on 2026-12-23'}</p></div></li>
+      <li><Icon name="flag" /><div><h2>{km ? 'រាយការណ៍ទៅ Telegram' : 'Report it to Telegram'}</h2><p>{km ? 'ចុចលើសារ ហើយជ្រើស Report។ បើមាននរណាក្លែងជាអ្នក សូមទាក់ទង @NoToScam ក្នុង Telegram។' : 'Tap the message and choose Report. If someone pretends to be you, contact @NoToScam in Telegram.'}</p><a href="https://telegram.org/faq" rel="noopener noreferrer">telegram.org/faq</a><p>{km ? 'បានពិនិត្យតំណនៅថ្ងៃទី 2026-12-23' : 'Link checked on 2026-12-23'}</p></div></li>
+    </ul>
+  </div>
+</Base>

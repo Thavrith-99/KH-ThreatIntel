@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Dashboard prototype - KH-ThreatIntel</title>
+    <link rel="icon" href="../../web/public/favicon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <span class="brand"><img src="../../web/public/logo.svg" alt="" width="34" height="34" /><span><b>KH</b>-ThreatIntel <small>Dashboard (sample data)</small></span></span>
+        <nav aria-label="Dashboard">
+          <a href="#overview">Overview</a>
+          <a href="#review">Review <span id="nav-count" class="count"></span></a>
+          <a href="#activity">Activity log</a>
+          <a href="#form">User form</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main" tabindex="-1"></main>
+    <div id="tip" role="status" hidden></div>
+    <p id="live" class="hidden" aria-live="polite"></p>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The shield logo is back on the website, the dashboard and the sharing picture
 - V2: an optional mode without a login, only for made-up data on your own computer
 - V2, fourth step: the dashboard shows what the website's checker finds in each item
 - V2, third step: the dashboard shows and changes the real local data. Local use only

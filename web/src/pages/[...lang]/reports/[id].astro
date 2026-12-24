@@ -4,6 +4,7 @@ import reportData from '../../../data/generated/reports.json';
 import indicatorData from '../../../data/generated/indicators.json';
 import { langPaths, type Lang } from '../../../i18n';
 import type { Indicator, Report } from '../../../lib/types';
+import { root } from '../../../lib/root';
 export const getStaticPaths = () =>
   langPaths().flatMap(({ params, props }) =>
     (reportData as Report[]).map((report) => ({ params: { ...params, id: report.id }, props: { ...props, report } })),
@@ -21,11 +22,11 @@ const listed = (indicatorData as Indicator[]).filter((i) => i.report_id === repo
   {report.origin === 'sample' && <p class="sample">{km ? 'ទិន្នន័យគំរូ។ មិនមែនជាការគំរាមកំហែងពិតទេ។' : 'SAMPLE DATA. This is not a real threat.'}</p>}
   {report.origin === 'public-research' && <p class="sample">{km ? 'មកពីការស្រាវជ្រាវសាធារណៈ មិនមែនជាការរកឃើញរបស់យើងទេ។' : 'From public research, not our finding.'}</p>}
   <p>{km ? report.summary_km : report.summary}</p>
-  {body && <div lang="en"><body.Content /></div>}
+  {body && <div lang="en" class="prose"><body.Content /></div>}
   </div>
   <div class="panel pad">
   <h2>{km ? 'សូចនាករ' : 'Indicators'}</h2>
   <ul>{listed.map((i) => <li class="value">{i.defanged}</li>)}</ul>
-  <p><a href={`${km ? '' : '/en'}/about/#correction`}>{km ? 'ស្នើសុំកែតម្រូវ' : 'Ask for a correction'}</a></p>
+  <p><a href={`${root}${km ? '' : '/en'}/about/#correction`}>{km ? 'ស្នើសុំកែតម្រូវ' : 'Ask for a correction'}</a></p>
   </div>
 </Base>

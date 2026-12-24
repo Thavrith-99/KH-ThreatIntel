@@ -1,0 +1,12 @@
+id: KHTI-2026-001
+title: How 11 recent malware files were named
+title_km: របៀបដាក់ឈ្មោះមេរោគថ្មីៗចំនួន ១១
+date: 2026-12-24
+summary: >-
+  We read public details of 11 malware files from December 2026. Four had business names, such as an invoice
+  or a payment slip. None had a double ending such as .pdf.exe, so our first rule found none of them.
+summary_km: >-
+  យើងបានអានព័ត៌មានសាធារណៈអំពីមេរោគចំនួន ១១ ពីខែធ្នូ ឆ្នាំ២០២៦។ មេរោគ ៤ មានឈ្មោះដូចឯកសារការងារ
+  ដូចជាវិក្កយបត្រ ឬប័ណ្ណបង់ប្រាក់។ គ្មានមេរោគណាមួយប្រើកន្ទុយពីរ ដូចជា .pdf.exe ទេ។
+origin: public-research
+khmer_reviewed: false

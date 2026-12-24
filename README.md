@@ -6,7 +6,10 @@ It also gives security teams detection rules and a clear format for threat repor
 This is a personal project by Sroas Thavrith. It is not affiliated with or endorsed by any employer
 or client.
 
-**Status:** in development and not launched. No indicators or threat reports are published yet.
+**Preview:** https://thavrith-99.github.io/KH-ThreatIntel/en/
+
+**Status:** in development and not launched. First report: [How 11 recent malware files were
+named](reports/KHTI-2026-001/report.md), a small study of public data.
 
 | Check a link, message, file or QR code | A result, with the reasons |
 |---|---|
@@ -28,7 +31,7 @@ all findings and Khmer text before they are published.
 
 - **Website** (`web/`): checks links, messages, files, Android apps (APK) and QR codes in Khmer and
   English. Everything runs in the browser. Nothing is uploaded, opened or logged
-- **Rules** (`rules/`): 2 YARA and 2 Sigma rules, and an example for Wazuh
+- **Rules** (`rules/`): 2 YARA and 3 Sigma rules, and an example for Wazuh
 - **khti** (`src/khti/`): command line that checks the data and rules, scans files, and exports CSV, JSON
   and STIX 2.1
 - **Server** (`server/`): database, API and review dashboard for scam reports, with passkey login, two
@@ -38,15 +41,16 @@ all findings and Khmer text before they are published.
 ## Limits
 
 - "Not found" never means that something is safe
-- The threat list is empty, and no real malware case is published yet
-- The rules were tested on a few harmless, made-up samples. Their real-world accuracy is not known
+- The threat list has only 8 entries, all from public research. We have not analysed a malware file
+  ourselves yet
+- The rules were tested on harmless, made-up samples and a few public file names. Their real-world accuracy is not known
 - The accuracy of the message check on real messages has not been measured
 - The Khmer text still needs a review by a native speaker
 - The server is not online. It has had no independent security review
 
 ## Next steps
 
-1. Publish a first report, with evidence from a separate analysis VM
+1. Publish our own analysis of one malware file, with evidence from a separate VM
 2. Test the rules on a large set of clean files
 3. Finish the Khmer review, and measure the message check on real messages, shared with permission
 4. Get a security review before the server or website goes online

@@ -172,6 +172,14 @@ td a { display: inline-flex; align-items: center; min-height: 32px; font-weight:
 .id { white-space: nowrap; }
 .tag { display: inline-block; padding: 0.05rem 0.6rem; border: 1px solid var(--field); border-radius: 5px; font-size: 0.875rem; font-weight: 600; }
 
+/* The text of a report */
+.prose { margin-top: 1rem; }
+.prose > * + * { margin-top: 0.9rem; }
+.prose > h2 { margin-top: 2.25rem; }
+.prose > h2 + * { margin-top: 0.6rem; }
+.prose li + li { margin-top: 0.35rem; }
+.prose td:first-child { min-width: 9rem; }
+
 /* Landing page */
 .hero { background: var(--sky); }
 .hero .wrap { display: grid; gap: 1rem; padding-block: 0.6rem 2.5rem; }

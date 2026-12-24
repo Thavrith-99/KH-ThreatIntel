@@ -6,6 +6,7 @@ references:
   - https://attack.mitre.org/techniques/T1036/007/
 author: Sroas Thavrith (KH-ThreatIntel)
 date: 2026-12-23
+modified: 2026-12-24
 tags:
   - attack.defense-evasion
   - attack.t1036.007
@@ -13,19 +14,64 @@ logsource:
   category: process_creation
   product: windows
 detection:
-  selection:
+  selection_plain:
     Image|endswith:
       - '.pdf.exe'
       - '.doc.exe'
       - '.docx.exe'
       - '.xls.exe'
       - '.xlsx.exe'
+      - '.ppt.exe'
+      - '.pptx.exe'
+      - '.rtf.exe'
+      - '.txt.exe'
+      - '.csv.exe'
       - '.jpg.exe'
+      - '.jpeg.exe'
       - '.png.exe'
       - '.pdf.scr'
+      - '.doc.scr'
       - '.docx.scr'
+      - '.xls.scr'
       - '.xlsx.scr'
-  condition: selection
+      - '.ppt.scr'
+      - '.pptx.scr'
+      - '.rtf.scr'
+      - '.txt.scr'
+      - '.csv.scr'
+      - '.jpg.scr'
+      - '.jpeg.scr'
+      - '.png.scr'
+      - '.pdf.com'
+      - '.doc.com'
+      - '.docx.com'
+      - '.xls.com'
+      - '.xlsx.com'
+      - '.ppt.com'
+      - '.pptx.com'
+      - '.rtf.com'
+      - '.txt.com'
+      - '.csv.com'
+      - '.jpg.com'
+      - '.jpeg.com'
+      - '.png.com'
+      - '.pdf.pif'
+      - '.doc.pif'
+      - '.docx.pif'
+      - '.xls.pif'
+      - '.xlsx.pif'
+      - '.ppt.pif'
+      - '.pptx.pif'
+      - '.rtf.pif'
+      - '.txt.pif'
+      - '.csv.pif'
+      - '.jpg.pif'
+      - '.jpeg.pif'
+      - '.png.pif'
+  # Spaces, dots or underscores push the real ending out of view: Invoice.pdf        .exe
+  selection_padded:
+    Image|re: '(?i)\.(pdf|docx?|xlsx?|pptx?|rtf|txt|csv|jpe?g|png)[ _.]{1,200}\.(exe|scr|com|pif)$'
+  condition: 1 of selection_*
 falsepositives:
   - Badly named internal tools
 level: high

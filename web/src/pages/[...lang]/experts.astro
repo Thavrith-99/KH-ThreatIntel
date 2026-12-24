@@ -4,6 +4,7 @@ import rules from '../../data/generated/rules.json';
 import indicatorData from '../../data/generated/indicators.json';
 import type { Indicator } from '../../lib/types';
 import { langPaths, type Lang } from '../../i18n';
+import { root } from '../../lib/root';
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 const km = lang === 'km';
@@ -23,7 +24,7 @@ const kind = (f: string) => (f.endsWith('.yar') ? 'YARA' : f.endsWith('.yml') ? 
     <div class="table" role="region" aria-labelledby="files" tabindex="0">
       <table>
         <thead><tr><th scope="col">{km ? 'ទម្រង់' : 'Format'}</th><th scope="col">{km ? 'ឯកសារ' : 'File'}</th></tr></thead>
-        <tbody>{files.map((f) => <tr><td><span class="tag">{kind(f)}</span></td><td><a href={`/downloads/${f}`} download>{f}</a></td></tr>)}</tbody>
+        <tbody>{files.map((f) => <tr><td><span class="tag">{kind(f)}</span></td><td><a href={`${root}/downloads/${f}`} download>{f}</a></td></tr>)}</tbody>
       </table>
     </div>
   </section>

@@ -1,0 +1,43 @@
+name: Auto-merge
+
+# Asks GitHub to merge the owner's own pull requests when all required checks on main are green.
+# GitHub does the merge, and the branch protection of main decides. To stop it for one pull request,
+# open it as a draft. This job never downloads or runs code from the pull request.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    if: >-
+      github.actor == github.repository_owner
+      && github.event.pull_request.user.login == github.repository_owner
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - run: gh pr merge --auto --merge "$PR"
+      # GitHub starts no other workflow after a merge by this token, so this job waits and starts the deploy.
+      - run: |
+          for _ in $(seq 80); do
+            state=$(gh pr view "$PR" --json state --jq .state)
+            if [ "$state" = MERGED ]; then
+              gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
+              exit 0
+            fi
+            [ "$state" = CLOSED ] && exit 0
+            sleep 30
+          done
+          echo "Not merged after 40 minutes. Look at the checks of this pull request."
+          exit 1
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.html_url }}

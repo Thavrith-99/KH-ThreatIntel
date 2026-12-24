@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The owner's pull requests merge by themselves when all checks are green. Drafts do not
+- The public website goes on GitHub Pages after each merge. It is still marked as not launched
+- First report, KHTI-2026-001: how 11 recent malware files were named, with 8 file hashes from public research
+- New Sigma and Wazuh rule for hunting: a program with a business name, started from a user folder
+- The Sigma and Wazuh rules for double endings also find `.pptx`, `.jpeg`, `.rtf`, `.txt` and `.csv` names,
+  `.com` and `.pif` programs, and names that hide the real ending with spaces. Tested on made-up names
 - Contact address for security problems and corrections, in `SECURITY.md` and on the About page
 - The rules name their author. The YARA rule for file names no longer says that the names were reported in
   Cambodia, because that is not confirmed yet

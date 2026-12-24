@@ -2,7 +2,7 @@
 
 ## Needs the owner
 - [ ] Native review of all Khmer text
-- [ ] Public indicators to include, with their sources. None were given yet
+- [ ] Open the 11 MalwareBazaar pages again and confirm the names and families in `reports/KHTI-2026-001`
 - [ ] Read the Khmer Times article and confirm the four file names in the YARA rule. Its website refuses
       automated reading, and no other source that we found lists these names (checked 2026-12-24)
 - [ ] IMPORTANT: confirm the bank websites in `web/src/data/brands.json`. The site now tells people that
@@ -20,7 +20,7 @@
 - [ ] In `web/src/data/site.json` set `launched` to true (removes `noindex`), `siteUrl` (adds the picture for link previews), `sourceUrl` (adds the
       GitHub links), and `khmerReviewed` after the review
 - [ ] Check that the host sends the headers in `web/public/_headers`. Cloudflare Pages and Netlify read
-      this file. GitHub Pages does not, so it cannot block other sites from framing the page
+      this file. GitHub Pages, which we use now, does not, so it cannot block other sites from framing the page
 - [ ] Fill in `eval/private/messages.csv` with real messages (names and numbers removed), and run
       `npm run accuracy`. See `eval/README.md`
 - [ ] Test the Wazuh example with `wazuh-logtest`

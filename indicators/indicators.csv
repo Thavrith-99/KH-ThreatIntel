@@ -1,1 +1,9 @@
 type,value,first_seen,last_seen,source,confidence,report_id,status,origin
+sha256,f23e199be65ecc67870f9ee8cb769f338c902a8d988901cd6dcb54a1b51a6c7f,2026-12-24,2026-12-24,"MalwareBazaar (abuse.ch), https://bazaar.abuse.ch/",medium,KHTI-2026-001,active,public-research
+sha256,940c75fc427f49f7940638d63e7b9038ebc318cf4476638156c9b8150a7edc92,2026-12-23,2026-12-23,"MalwareBazaar (abuse.ch), https://bazaar.abuse.ch/",medium,KHTI-2026-001,active,public-research
+sha256,7496a7e00d963dae545455aad50aa36d056a25ceac5b7369cbbe2fbdc0b39ba5,2026-12-23,2026-12-23,"MalwareBazaar (abuse.ch), https://bazaar.abuse.ch/",medium,KHTI-2026-001,active,public-research
+sha256,1133fee18ccd070f619e1df33e45ca2a9003eb101764c2d2383f78ecc0bb5eaf,2026-12-23,2026-12-23,"MalwareBazaar (abuse.ch), https://bazaar.abuse.ch/",medium,KHTI-2026-001,active,public-research
+sha256,0429136e964e47b658ca51cf0c0373c4453e1e2a7e5e2b124317207947e9904f,2026-12-22,2026-12-22,"MalwareBazaar (abuse.ch), https://bazaar.abuse.ch/",medium,KHTI-2026-001,active,public-research
+sha256,a9f377fe2b900296eee709da594ac79652ad3429b4bde47a2a49a4f42497035b,2026-12-21,2026-12-21,"MalwareBazaar (abuse.ch), https://bazaar.abuse.ch/",medium,KHTI-2026-001,active,public-research
+sha256,c1cd9cfab56ded4db2e3ac6e4bd7bc4bc83e757fadaa5b6d764c42f94a5cf887,2026-12-21,2026-12-21,"MalwareBazaar (abuse.ch), https://bazaar.abuse.ch/",medium,KHTI-2026-001,active,public-research
+sha256,a4dd1c3813c07b5594dadcef6e3e1662e690e4b40b2f3361dac1f56f71c52701,2026-12-17,2026-12-17,"MalwareBazaar (abuse.ch), https://bazaar.abuse.ch/",medium,KHTI-2026-001,active,public-research

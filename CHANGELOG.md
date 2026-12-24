@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Contact address for security problems and corrections, in `SECURITY.md` and on the About page
+- The rules name their author. The YARA rule for file names no longer says that the names were reported in
+  Cambodia, because that is not confirmed yet
 - The landing page shows, with short motion, how a scam message and a false file name work
 - Newer PostgreSQL image, and a smaller Alpine image for the API
 - The dashboard code is now TypeScript, with permanent browser tests

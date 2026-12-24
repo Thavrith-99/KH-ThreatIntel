@@ -1,4 +1,4 @@
-<!-- Example only. Needs Sysmon event 1 collected by Wazuh. Test with wazuh-logtest first. -->
+<!-- Author: Sroas Thavrith (KH-ThreatIntel). Example only. Needs Sysmon event 1 collected by Wazuh. Test with wazuh-logtest first. -->
 <group name="khti,windows,sysmon,">
   <rule id="100500" level="12">
     <if_group>sysmon_event1</if_group>

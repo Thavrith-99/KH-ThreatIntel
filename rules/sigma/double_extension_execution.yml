@@ -4,7 +4,7 @@ status: experimental
 description: Detects a Windows program whose name pretends to be a document, such as Salary.pdf.exe
 references:
   - https://attack.mitre.org/techniques/T1036/007/
-author: KH-ThreatIntel
+author: Sroas Thavrith (KH-ThreatIntel)
 date: 2026-12-23
 tags:
   - attack.defense-evasion

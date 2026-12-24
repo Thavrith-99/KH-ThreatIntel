@@ -1,19 +1,64 @@
 # KH-ThreatIntel
 
-A defensive project that helps people in Cambodia recognise phishing and malware.
+A defensive project that helps people in Cambodia recognise phishing and malware before they open it.
+It also gives security teams detection rules and a clear format for threat reports.
 
-- **Website** (`web/`): check a link or file on a phone. Everything runs in the browser.
-- **Data** (`indicators/`), **rules** (`rules/`) and **reports** (`reports/`)
-- **khti** (`src/khti/`): command line for developers
-- **Server** (`server/`): database and API for scam reports. In development, for local use only
+This is a personal project by Sroas Thavrith. It is not affiliated with or endorsed by any employer
+or client.
 
-Status: not launched. No indicators or reports are published yet. "Not found" never means something is safe.
+**Status:** in development and not launched. No indicators or threat reports are published yet.
+
+| Check a link, message, file or QR code | A result, with the reasons |
+|---|---|
+| ![Landing page of the website](docs/images/landing.png) | ![Result with warning signs for a made-up message](docs/images/result.png) |
+
+The dashboard for reviewers, for local use only. **All data in this picture is made up:**
+
+![Dashboard with made-up scam reports](docs/images/dashboard.png)
+
+## My role
+
+I own and maintain this project. I set its goal and safety rules, choose what is built, test the website,
+and decide what is published.
+
+AI assistance was used to write code, text and tests in this project. A person must review
+all findings and Khmer text before they are published.
+
+## What works today
+
+- **Website** (`web/`): checks links, messages, files, Android apps (APK) and QR codes in Khmer and
+  English. Everything runs in the browser. Nothing is uploaded, opened or logged
+- **Rules** (`rules/`): 2 YARA and 2 Sigma rules, and an example for Wazuh
+- **khti** (`src/khti/`): command line that checks the data and rules, scans files, and exports CSV, JSON
+  and STIX 2.1
+- **Server** (`server/`): database, API and review dashboard for scam reports, with passkey login, two
+  roles and an activity log. For local use with made-up data only
+- **Tests**: unit, browser, accessibility, database and API tests, and security scans in CI
+
+## Limits
+
+- "Not found" never means that something is safe
+- The threat list is empty, and no real malware case is published yet
+- The rules were tested on a few harmless, made-up samples. Their real-world accuracy is not known
+- The accuracy of the message check on real messages has not been measured
+- The Khmer text still needs a review by a native speaker
+- The server is not online. It has had no independent security review
+
+## Next steps
+
+1. Publish a first report, with evidence from a separate analysis VM
+2. Test the rules on a large set of clean files
+3. Finish the Khmer review, and measure the message check on real messages, shared with permission
+4. Get a security review before the server or website goes online
+
+The full list is in [TODO.md](TODO.md).
+
+## Licence and contact
 
 Copyright (c) 2026 Sroas Thavrith. All rights reserved. The detection rules and indicators have
 their own terms in [LICENSE](LICENSE).
 
-AI assistance was used to write code, text and tests in this project. A person must review
-all findings and Khmer text before they are published.
+To report a security problem or ask for a correction, see [SECURITY.md](SECURITY.md).
 
 ## Developers
 
@@ -40,4 +85,4 @@ Docker (tests run with no network):
     docker compose run --rm tools
     docker compose run --rm web
 
-See [docs/data-format.md](docs/data-format.md), [SECURITY.md](SECURITY.md) and [TODO.md](TODO.md).
+Data format: [docs/data-format.md](docs/data-format.md). Local server: [server/README.md](server/README.md).

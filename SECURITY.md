@@ -1,8 +1,8 @@
 # Security
 
 - Do not send malware, passwords or personal data to this project.
-- Report a security problem privately. Contact: TODO (owner to add before publishing).
-- To ask for a correction to our list, see the About page. Contact: TODO.
+- Report a security problem privately. Contact: jennie798.kh@gmail.com
+- To ask for a correction to our list, write to the same address and tell us the name and why.
 
 ## Design
 

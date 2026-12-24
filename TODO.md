@@ -20,7 +20,7 @@
 - [ ] In `web/src/data/site.json` set `launched` to true (removes `noindex`), `siteUrl` (adds the picture for link previews), `sourceUrl` (adds the
       GitHub links), and `khmerReviewed` after the review
 - [ ] Check that the host sends the headers in `web/public/_headers`. Cloudflare Pages and Netlify read
-      this file. GitHub Pages does not, so it cannot block other sites from framing the page
+      this file. GitHub Pages, which we use now, does not, so it cannot block other sites from framing the page
 - [ ] Fill in `eval/private/messages.csv` with real messages (names and numbers removed), and run
       `npm run accuracy`. See `eval/README.md`
 - [ ] Test the Wazuh example with `wazuh-logtest`

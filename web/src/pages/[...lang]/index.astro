@@ -5,13 +5,14 @@ import indicatorData from '../../data/generated/indicators.json';
 import reportData from '../../data/generated/reports.json';
 import rules from '../../data/generated/rules.json';
 import site from '../../data/site.json';
+import { root } from '../../lib/root';
 import { checkStrings, langPaths, type Lang } from '../../i18n';
 import type { IconName } from '../../lib/icons';
 import type { Indicator, Report } from '../../lib/types';
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 const km = lang === 'km';
-const prefix = km ? '' : '/en';
+const prefix = root + (km ? '' : '/en');
 const checks: [string, string][] = km
   ? [
       ['តំណ', 'ឈ្មោះដែលក្លែងជាធនាគារ ឬគេហទំព័រល្បី និងអាសយដ្ឋានពិតដែលត្រូវបានលាក់។'],

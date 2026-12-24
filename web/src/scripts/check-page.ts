@@ -5,6 +5,7 @@ import { checkFile } from '../lib/check';
 import { checkMessage, type Checked } from '../lib/message';
 import { paymentName } from '../lib/payment';
 import { inspect, type Inside } from '../lib/inspect';
+import { root } from '../lib/root';
 import type { Indicator, Result } from '../lib/types';
 import { checkStrings, type Lang } from '../i18n';
 import { icons, type IconName } from '../lib/icons';
@@ -13,7 +14,7 @@ const MAX_FILE = 100 * 1024 * 1024;
 const data = indicators as Indicator[];
 const lang: Lang = document.documentElement.lang === 'en' ? 'en' : 'km';
 const t = checkStrings[lang];
-const prefix = lang === 'en' ? '/en' : '';
+const prefix = root + (lang === 'en' ? '/en' : '');
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const output = $('result');

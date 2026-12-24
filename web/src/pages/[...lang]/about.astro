@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import site from '../../data/site.json';
+import { root } from '../../lib/root';
 import { langPaths, type Lang } from '../../i18n';
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
@@ -13,7 +14,7 @@ const contact: string | null = site.correctionContact;
   <p>{km ? 'KH-ThreatIntel ជួយប្រជាជនកម្ពុជាឱ្យស្គាល់ការបោកប្រាស់តាមអ៊ីនធឺណិត និងមេរោគ។ នេះជាគម្រោងការពារឯករាជ្យ។' : 'KH-ThreatIntel helps people in Cambodia recognise phishing and malware. It is an independent, defensive project.'}</p>
   <p>{km ? 'បញ្ជីរបស់យើងមិនពេញលេញទេ។ បើរកមិនឃើញ មិនមានន័យថាវាមានសុវត្ថិភាពទេ។' : 'Our list is not complete. "Not found" does not mean something is safe.'}</p>
   <p>{km ? 'ឧបករណ៍ AI ត្រូវបានប្រើដើម្បីជួយបង្កើតគម្រោងនេះ។' : 'AI tools helped to build this project.'}</p>
-  <p>{km ? 'ពុម្ពអក្សរ និងកម្មវិធីអាន QR ជារបស់អ្នកដទៃ៖ ' : 'The font and the QR code reader are the work of other people: '}<a href="/third-party.txt">{km ? 'អាជ្ញាប័ណ្ណរបស់ពួកគេ' : 'their licences'}</a></p>
+  <p>{km ? 'ពុម្ពអក្សរ និងកម្មវិធីអាន QR ជារបស់អ្នកដទៃ៖ ' : 'The font and the QR code reader are the work of other people: '}<a href={`${root}/third-party.txt`}>{km ? 'អាជ្ញាប័ណ្ណរបស់ពួកគេ' : 'their licences'}</a></p>
   </div>
   <section class="panel pad" id="correction">
     <h2>{km ? 'ស្នើសុំកែតម្រូវ' : 'Ask for a correction'}</h2>

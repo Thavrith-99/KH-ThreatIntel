@@ -20,10 +20,14 @@ if (site.launched && !(site.correctionContact && site.siteUrl)) {
 const samples = Boolean(process.env.KHTI_SAMPLES);
 const alias = [{ find: /^.*\/data\/generated\//, replacement: fileURLToPath(new URL('./.samples/', import.meta.url)).replaceAll('\\', '/') }];
 
+// GitHub Pages serves the site from a folder. That build is separate from `dist`.
+const base = process.env.KHTI_BASE;
+
 // Nothing is inlined, so the Content Security Policy can forbid inline code.
 export default defineConfig({
   output: 'static',
-  outDir: samples ? './node_modules/.samples-build' : './dist',
+  outDir: samples ? './node_modules/.samples-build' : base ? './node_modules/.pages-build' : './dist',
+  base: base ?? '/',
   devToolbar: { enabled: false },
   server: { headers },
   build: { inlineStylesheets: 'never' },

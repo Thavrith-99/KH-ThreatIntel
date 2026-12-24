@@ -6,6 +6,8 @@ It also gives security teams detection rules and a clear format for threat repor
 This is a personal project by Sroas Thavrith. It is not affiliated with or endorsed by any employer
 or client.
 
+**Preview:** https://thavrith-99.github.io/KH-ThreatIntel/en/
+
 **Status:** in development and not launched. First report: [How 11 recent malware files were
 named](reports/KHTI-2026-001/report.md), a small study of public data.
 

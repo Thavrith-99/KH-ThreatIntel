@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Dashboard - KH-ThreatIntel</title>
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" type="module"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <span class="brand"><img src="logo.svg" alt="" width="34" height="34" /><span><b>KH</b>-ThreatIntel <small>Dashboard</small></span></span>
+        <nav id="nav" aria-label="Dashboard" hidden>
+          <a href="#overview">Overview</a>
+          <a href="#review">Review <span id="nav-count" class="count"></span></a>
+          <a href="#activity">Activity log</a>
+          <a href="#people" id="nav-people">People</a>
+        </nav>
+        <p id="me" hidden><span id="who"></span> <button id="logout" class="button">Log out</button></p>
+      </div>
+    </header>
+    <main class="wrap page">
+      <section id="login-box" hidden>
+        <h1>Review scam reports</h1>
+        <p class="lead">This page is only for the KH-ThreatIntel team. Here you read the scams that people send us, and decide which ones are real.</p>
+        <div class="panel pad stack" id="setup-box">
+          <h2>Set up this device</h2>
+          <p>You do this once. After that, you log in with your fingerprint, face or PIN. There is no password.</p>
+          <form id="setup" class="stack">
+            <div>
+              <label for="code">Setup code</label>
+              <input id="code" autocomplete="off" spellcheck="false" required minlength="20" maxlength="100" aria-describedby="code-help" />
+            </div>
+            <p id="code-help" class="muted">You get this code from the project owner. It works once.</p>
+            <button class="button main">Set up this device</button>
+          </form>
+          <p>Already set up? <button type="button" class="link" id="to-login">Log in</button></p>
+        </div>
+        <div class="panel pad stack" id="known-box" hidden>
+          <h2>Log in</h2>
+          <p>Use the fingerprint, face or PIN of this device.</p>
+          <button id="login" class="button main">Log in</button>
+          <p>New device, or no passkey yet? <button type="button" class="link" id="to-setup">Set it up with a code</button></p>
+        </div>
+      </section>
+      <p id="message" role="alert"></p>
+      <div id="main" tabindex="-1"></div>
+    </main>
+    <div id="tip" role="status" hidden></div>
+    <p id="live" class="hidden" aria-live="polite"></p>
+  </body>
+</html>

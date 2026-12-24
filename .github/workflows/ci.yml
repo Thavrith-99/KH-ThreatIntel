@@ -49,11 +49,31 @@ jobs:
         working-directory: web
       - run: npm test
         working-directory: web
+      - run: npm run dashboard -- --check
+        working-directory: web
       - run: npm run build
         working-directory: web
       - run: npx playwright install --with-deps chromium
         working-directory: web
       - run: npx playwright test
+        working-directory: web
+
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: docker compose -f server/compose.test.yaml run --build --rm tests
+      - run: docker compose -f server/compose.test.yaml down
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24" }
+      - run: python3 server/setup.py
+      - run: npm ci --ignore-scripts
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run e2e:dashboard
         working-directory: web
 
   security:

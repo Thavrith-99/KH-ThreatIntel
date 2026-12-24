@@ -1,0 +1,4 @@
+# ONLY for made-up data on your own computer: opens the dashboard without a login. See README.md.
+services:
+  reviewer:
+    environment: { KHTI_NO_LOGIN: "1" }

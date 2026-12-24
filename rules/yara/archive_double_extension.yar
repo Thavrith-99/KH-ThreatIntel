@@ -1,7 +1,7 @@
 rule KHTI_Archive_Double_Extension
 {
     meta:
-        author = "KH-ThreatIntel"
+        author = "Sroas Thavrith (KH-ThreatIntel)"
         date = "2026-12-23"
         description = "ZIP holding a program whose name pretends to be a document, such as Salary.pdf.exe"
         reference = "https://attack.mitre.org/techniques/T1036/007/"

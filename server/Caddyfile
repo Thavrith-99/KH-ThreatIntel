@@ -1,0 +1,40 @@
+# Passes requests on this computer to the two APIs. Only this part can reach the internet,
+# and it holds no passwords. HTTPS is added before this runs on a real server.
+{
+	admin off
+	auto_https off
+	persist_config off
+	# Problems are logged without the request, because that holds the address of the person.
+	log {
+		level ERROR
+		format filter {
+			wrap json
+			fields {
+				request delete
+			}
+		}
+	}
+}
+:8000 {
+	reverse_proxy public:8000
+}
+:8001 {
+	# A passkey belongs to one address, so there is only one: localhost.
+	@other not host localhost
+	redir @other http://localhost:8001/ 302
+	@api path /v1/* /health
+	handle @api {
+		reverse_proxy reviewer:8001
+	}
+	handle {
+		root * /srv
+		header {
+			Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+			X-Content-Type-Options nosniff
+			Referrer-Policy no-referrer
+			Cache-Control no-store
+			-Server
+		}
+		file_server
+	}
+}

@@ -1,6 +1,7 @@
 # Dashboard design (V2)
 
-Status: **design only**. There is no server and no database. The prototype uses made-up data.
+Status: **design**. The working dashboard is in `server/web/` and uses the local database. This prototype
+stays as the plan for the parts that are not built yet, such as the public form. It uses made-up data.
 
 Open it from the project folder:
 

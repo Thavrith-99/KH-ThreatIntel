@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Contact address for security problems and corrections, in `SECURITY.md` and on the About page
+- The rules name their author. The YARA rule for file names no longer says that the names were reported in
+  Cambodia, because that is not confirmed yet
+- The landing page shows, with short motion, how a scam message and a false file name work
+- Newer PostgreSQL image, and a smaller Alpine image for the API
+- The dashboard code is now TypeScript, with permanent browser tests
+- The shield logo is back on the website, the dashboard and the sharing picture
+- V2: an optional mode without a login, only for made-up data on your own computer
+- V2, fourth step: the dashboard shows what the website's checker finds in each item
+- V2, third step: the dashboard shows and changes the real local data. Local use only
+- V2, second step: passkey login, two roles and an account log for reviewers. Local use only
+- V2, first step: a database and two APIs for local use, in `server/`. Not online, and not connected to the
+  website or the dashboard
 - First version: website, data format, khti command line, example rules, tests, Docker and CI.
 - Sample data moved to `tests/sample-data`. The public site has no sample entries, reports or draft notice.
   No indicators or reports are published yet

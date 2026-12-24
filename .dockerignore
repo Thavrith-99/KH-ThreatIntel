@@ -14,3 +14,6 @@ web/.astro
 **/*.egg-info
 !requirements-dev.txt
 web/.samples
+!server
+server/.env
+server/backups

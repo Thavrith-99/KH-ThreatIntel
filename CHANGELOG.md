@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Sigma and Wazuh rules for double endings also find `.pptx`, `.jpeg`, `.rtf`, `.txt` and `.csv` names,
+  `.com` and `.pif` programs, and names that hide the real ending with spaces. Tested on made-up names
 - Contact address for security problems and corrections, in `SECURITY.md` and on the About page
 - The rules name their author. The YARA rule for file names no longer says that the names were reported in
   Cambodia, because that is not confirmed yet

@@ -2,7 +2,7 @@
 <group name="khti,windows,sysmon,">
   <rule id="100500" level="12">
     <if_group>sysmon_event1</if_group>
-    <field name="win.eventdata.image" type="pcre2">(?i)\.(pdf|docx?|xlsx?|jpg|png)\.(exe|scr)$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\.(pdf|docx?|xlsx?|pptx?|rtf|txt|csv|jpe?g|png)[ _.]{0,200}\.(exe|scr|com|pif)$</field>
     <description>KHTI: program started with a document double extension</description>
     <mitre><id>T1036.007</id></mitre>
   </rule>

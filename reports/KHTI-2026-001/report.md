@@ -12,7 +12,7 @@ that MalwareBazaar first saw between 17 and 24 December 2026.
 This is a small pilot list. It shows examples, not how common something is.
 
 ## 2. Data and method
-At the owner's request, an AI assistant chose 11 recent samples and read their public MalwareBazaar pages on 24 December 2026. For each file we used its
+At the owner's request, an AI assistant chose 11 recent malware files and read their public MalwareBazaar pages on 24 December 2026. For each file we used its
 name, type, family, SHA-256 and the date it was first seen. The full list is in `names.csv`, next to this report.
 
 The family is the label on MalwareBazaar. We did not check it ourselves.

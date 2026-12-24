@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The owner's pull requests merge by themselves when all checks are green. Drafts do not
 - First report, KHTI-2026-001: how 11 recent malware files were named, with 8 file hashes from public research
 - New Sigma and Wazuh rule for hunting: a program with a business name, started from a user folder
 - The Sigma and Wazuh rules for double endings also find `.pptx`, `.jpeg`, `.rtf`, `.txt` and `.csv` names,

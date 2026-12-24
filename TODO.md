@@ -2,7 +2,7 @@
 
 ## Needs the owner
 - [ ] Native review of all Khmer text
-- [ ] Public indicators to include, with their sources. None were given yet
+- [ ] Open the 11 MalwareBazaar pages again and confirm the names and families in `reports/KHTI-2026-001`
 - [ ] Read the Khmer Times article and confirm the four file names in the YARA rule. Its website refuses
       automated reading, and no other source that we found lists these names (checked 2026-12-24)
 - [ ] IMPORTANT: confirm the bank websites in `web/src/data/brands.json`. The site now tells people that

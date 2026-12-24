@@ -151,6 +151,11 @@ IMAGES = {
         r"C:\Users\a\Downloads\Plan.exe",
         "100501",
     ),
+    "5b1f7c0e-93d4-4c57-8a86-2f0f6f1f7d3a": (
+        r"C:\Users\a\Downloads\BANK_SWIFT_MT103.exe",
+        r"C:\Program Files\Payroll\payroll.exe",
+        "100502",
+    ),
 }
 
 
@@ -221,7 +226,10 @@ def test_stix_is_valid_and_stable():
     assert text == to_stix(data)
     bundle = parse(text)
     assert len(bundle.objects) == len(data)
-    assert all("sample-data-not-a-real-threat" in o.labels for o in bundle.objects)
+    # Made-up entries always have the label, and real entries never have it.
+    made_up = [o for o in bundle.objects if "sample-data-not-a-real-threat" in o.labels]
+    assert len(made_up) == sum(i.origin == "sample" for i in data) == 3
+    assert all(o.labels[0] == "sample" for o in made_up)
 
 
 def test_cli(repo):
@@ -230,7 +238,7 @@ def test_cli(repo):
     result = run(app, ["export", "--samples", *root])
     assert result.exit_code == 0, result.output
     out = json.loads((repo / "web/.samples/indicators.json").read_text(encoding="utf-8"))
-    assert len(out) == 3
+    assert sum(i["origin"] == "sample" for i in out) == 3
     # A real entry is offered for download in every format.
     row = "domain,bad.example,2026-01-01,2026-01-02,test,low,R-1,active,our-finding"
     header = (repo / "indicators/indicators.csv").read_text(encoding="utf-8").splitlines()[0]

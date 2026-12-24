@@ -12,4 +12,10 @@
     <description>KHTI: program started from the Telegram Desktop download folder</description>
     <mitre><id>T1204.002</id></mitre>
   </rule>
+  <rule id="100502" level="5">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(Downloads|Desktop|AppData\\Local\\Temp)\\(.*\\)?[^\\]*(invoice|payment|payroll|nomina|salary|mt103)[^\\]{0,200}\.(exe|scr|com|pif)$</field>
+    <description>KHTI: program with a business name started from a user folder</description>
+    <mitre><id>T1204.002</id></mitre>
+  </rule>
 </group>

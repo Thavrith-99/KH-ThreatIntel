@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 test('the public pages show no sample or draft data', async ({ page }) => {
   for (const prefix of ['/', '/en/']) {
-    for (const path of ['', 'reports/', 'stay-safe/', 'report-scam/', 'experts/', 'about/', 'privacy/']) {
+    for (const path of ['', 'reports/', 'reports/KHTI-2026-001/', 'stay-safe/', 'report-scam/', 'experts/', 'about/', 'privacy/']) {
       expect((await page.goto(prefix + path))?.status()).toBe(200);
       expect(await page.locator('body').innerText(), prefix + path).not.toMatch(/sample|draft|TODO|គំរូ|សេចក្តីព្រាង/i);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

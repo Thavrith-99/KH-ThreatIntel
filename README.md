@@ -8,7 +8,7 @@ or client.
 
 **Preview:** https://thavrith-99.github.io/KH-ThreatIntel/en/
 
-**Status:** in development and not launched. First report: [How 11 recent malware files were
+**Status:** in development. The website is online as a preview, but not launched. First report: [How 11 recent malware files were
 named](reports/KHTI-2026-001/report.md), a small study of public data.
 
 | Check a link, message, file or QR code | A result, with the reasons |
@@ -46,14 +46,15 @@ all findings and Khmer text before they are published.
 - The rules were tested on harmless, made-up samples and a few public file names. Their real-world accuracy is not known
 - The accuracy of the message check on real messages has not been measured
 - The Khmer text still needs a review by a native speaker
-- The server is not online. It has had no independent security review
+- Only the public website is online, as a preview. The server is not. Neither has had an independent
+  security review
 
 ## Next steps
 
 1. Publish our own analysis of one malware file, with evidence from a separate VM
 2. Test the rules on a large set of clean files
 3. Finish the Khmer review, and measure the message check on real messages, shared with permission
-4. Get a security review before the server or website goes online
+4. Get a security review before the website is launched or the server goes online
 
 The full list is in [TODO.md](TODO.md).
 
